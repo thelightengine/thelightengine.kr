@@ -71,7 +71,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
             <p class="stat__label">모으는 돈 ({fmt(a.funds.total)}원)</p>
           </div>
         </div>
-        <p class="stats__note">출처: {a.source.name}. 비율은 공시에 적힌 주식 수로 계산한 값입니다.</p>
+        <p class="stats__note">출처: {a.source.name}{a.source.corrected_by && <>, 회사가 이후 낸 <a href={a.source.corrected_url} rel="noopener">정정 공시</a>의 숫자</>}. 비율은 공시에 적힌 주식 수로 계산한 값입니다.</p>
       </div>
     </section>
 
@@ -166,6 +166,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
           <div><dt>공시</dt><dd>{a.source.name}</dd></div>
           <div><dt>접수번호</dt><dd class="num">{a.source.rcept_no}</dd></div>
           <div><dt>원문</dt><dd><a href={a.source.url} rel="noopener">DART에서 보기</a></dd></div>
+          {a.source.corrected_by && <div><dt>정정 공시</dt><dd><a href={a.source.corrected_url} rel="noopener">접수번호 <span class="num">{a.source.corrected_by}</span></a> · 이 글의 숫자는 정정된 내용입니다</dd></div>}
         </dl>
         <p class="source__notice">{SITE.notice} 숫자는 공시 원문에서 그대로 옮겼고, 비율과 1주당 금액은 그 숫자로 계산했습니다.</p>
       </div>

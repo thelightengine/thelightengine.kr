@@ -1,13 +1,25 @@
-// Article data comes from scripts/fetch_filings.py. Nothing here invents a number:
+// Articles and the filing feed are written nightly by the kstock-data job (kdata/articles.py) and served by its
+// public API; the build reads them fresh. Articles saved in src/data/articles stay published (a page, once out,
+// keeps its address), and the saved feed is used if the API cannot be reached. Nothing here invents a number:
 // helpers only format what the filing says or label what we calculated.
+export const API = process.env.KSTOCK_API ?? 'https://kstock-api.thelightengine.workers.dev';   // KSTOCK_API: a local copy, for testing
 
-const modules = import.meta.glob('../data/articles/*.json', { eager: true });
-export const articles = Object.values(modules)
-  .map((m) => m.default ?? m)
+async function api(path) {
+  try {
+    const r = await fetch(`${API}${path}`, { signal: AbortSignal.timeout(15000) });
+    if (r.ok) return await r.json();
+  } catch {}
+  return null;
+}
+
+const saved = Object.values(import.meta.glob('../data/articles/*.json', { eager: true })).map((m) => m.default ?? m);
+const savedFeed = Object.values(import.meta.glob('../data/feed.json', { eager: true })).map((m) => m.default ?? m)[0] ?? [];
+const live = await api('/v1/articles');
+const byId = new Map(saved.map((a) => [a.id, a]));
+for (const a of live?.articles ?? []) byId.set(a.id, a);   // the nightly version wins
+export const articles = [...byId.values()]
   .sort((a, b) => (a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date)));
-
-const feedModule = import.meta.glob('../data/feed.json', { eager: true });
-export const feed = Object.values(feedModule).map((m) => m.default ?? m)[0] ?? [];
+export const feed = live?.feed ?? savedFeed;
 
 export const SITE = {
   name: 'The Light Engine',
@@ -76,14 +88,6 @@ export const study = Object.values(studyModule).map((m) => m.default ?? m)[0] ??
 
 // The daily market recap is written by the kstock-data nightly job and served by its public API.
 // The build reads it fresh; if the API cannot be reached, the saved snapshot keeps the build working.
-export const API = 'https://kstock-api.thelightengine.workers.dev';
 const marketModule = import.meta.glob('../data/market.json', { eager: true });
 const marketSnapshot = Object.values(marketModule).map((m) => m.default ?? m)[0] ?? null;
-async function loadMarket() {
-  try {
-    const r = await fetch(`${API}/v1/market`, { signal: AbortSignal.timeout(8000) });
-    if (r.ok) return await r.json();
-  } catch {}
-  return marketSnapshot;
-}
-export const market = await loadMarket();
+export const market = (await api('/v1/market')) ?? marketSnapshot;
