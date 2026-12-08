@@ -3,6 +3,7 @@
 // Written nightly by the kstock-data job; every figure is a fact or our labelled calculation.
 import { longDate, dotDate, won } from '../lib/data.js';
 import Ad from './Ad.astro';
+import { guideFor } from '../lib/guides.js';
 const { r } = Astro.props;
 const m = r.market;
 const f = r.filings;
@@ -92,15 +93,18 @@ const moreEvents = f ? f.events.length - events.length : 0;
         <div class="filed__events">
           <h3 class="sectors__h">큰 사안</h3>
           <ul class="filed__list">
-            {events.map((e) => (
-              <li>
-                <a href={e.url} rel="noopener">
-                  <span class="filed__type">{e.type}</span>
-                  <span class="filed__title"><b>{e.company}</b> {e.title}</span>
-                  <span class="filed__meaning">{e.meaning}</span>
-                </a>
-              </li>
-            ))}
+            {events.map((e) => {
+              const g = guideFor(e.type);
+              return (
+                <li>
+                  {g ? <a class="filed__type" href={`/guide/${g.slug}/`}>{e.type}</a> : <span class="filed__type">{e.type}</span>}
+                  <a class="filed__body" href={e.url} rel="noopener">
+                    <span class="filed__title"><b>{e.company}</b> {e.title}</span>
+                    <span class="filed__meaning">{e.meaning}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
           {moreEvents > 0 && <p class="note">그 밖의 큰 사안 {moreEvents}건은 DART 공시목록에서 볼 수 있습니다.</p>}
         </div>

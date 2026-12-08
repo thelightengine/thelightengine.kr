@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { GUIDES } from '../../lib/guides.js';
+import { SITE } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props;
+const others = GUIDES.filter((x) => x.slug !== g.slug);
+const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
+---
+<Base title={`${g.name} 공시 읽는 법`} description={`${g.name} 공시가 무엇인지, 주주에게 무엇이 바뀌는지, 원문에서 무엇을 확인할지 정리했습니다. ${g.short}`}>
+  <article>
+    <header class="guide__head">
+      <div class="wrap">
+        <p class="meta"><a href="/guide/">공시 유형 안내</a></p>
+        <h1 class="display guide__title">{g.name}<strong>공시 읽는 법</strong></h1>
+        <p class="lede">{g.intro}</p>
+      </div>
+    </header>
+
+    {g.sections.map((s, i) => (
+      <section class="section guide__sec">
+        <div class="wrap split">
+          <div class="split__aside"><h2 class="h2 guide__h"><span class="num">{i + 1}</span>{s.h}</h2></div>
+          <div class="prose">{s.body.map((p) => <p>{p}</p>)}</div>
+        </div>
+      </section>
+    ))}
+
+    <section class="navy section" aria-labelledby="check-h">
+      <div class="wrap split">
+        <div class="split__aside">
+          <h2 class="h2" id="check-h">원문에서<br /><strong>확인할 것</strong></h2>
+          <p class="lede" style="font-size:1.05rem">공시마다 조건이 다릅니다. 판단하기 전에 원문에서 아래 항목을 직접 확인하세요.</p>
+        </div>
+        <ol class="checklist">
+          {g.check.map((c) => <li>{c}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split">
+        <div class="split__aside"><h2 class="h2">직접<br /><strong>확인하기</strong></h2></div>
+        <div>
+          <p class="lede" style="font-size:1.05rem">이 사이트의 설명은 이해를 돕기 위한 요약입니다. 회사가 낸 원문은 금융감독원 전자공시시스템(DART)에서 누구나 볼 수 있습니다.</p>
+          <a class="btn" style="margin-top:28px" href="https://dart.fss.or.kr/dsab007/main.do" rel="noopener">DART에서 공시 검색하기 <Fragment set:html={arrow} /></a>
+          <p class="note" style="margin-top:28px">{SITE.notice}</p>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <section class="section" aria-labelledby="more-h" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="h2" id="more-h">다른<br /><strong>공시 유형</strong></h2>
+      <ul class="guide-list">
+        {others.map((o) => (
+          <li><a href={`/guide/${o.slug}/`}><b>{o.name}</b><span>{o.short}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

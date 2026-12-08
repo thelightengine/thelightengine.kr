@@ -334,6 +334,9 @@ html { scrollbar-color: var(--ink-3) var(--paper); }
 @media (max-width: 760px) { .counts { grid-template-columns: 1fr; } .counts .stat, .counts .stat + .stat { border-left: 0; padding: 22px 0; border-bottom: 1px solid var(--navy-rule); } }
 
 .type-tile { scroll-snap-align: start; border-top: 1px solid var(--ink); padding-top: 20px; }
+.type-tile { text-decoration: none; }
+.type-tile h3 { transition: color 0.5s var(--ease); }
+a.type-tile:hover h3 { color: var(--amber-ink); }
 .type-tile h3 { margin: 0 0 10px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
 .type-tile p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.7; }
 
@@ -413,14 +416,16 @@ html { scrollbar-color: var(--ink-3) var(--paper); }
 .filed__groups small { font-size: 0.5em; margin-left: 0.2em; color: var(--ink-3); }
 .filed__events { margin-top: clamp(56px, 7vw, 96px); }
 .filed__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-.filed__list a { display: grid; grid-template-columns: 9em minmax(0, 1fr); grid-template-areas: "type title" ". meaning"; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: padding 0.5s var(--ease); }
-.filed__list a:hover { padding-left: 12px; }
-.filed__type { grid-area: type; font-size: 14px; color: var(--ink-3); }
-.filed__title { grid-area: title; font-size: 17px; font-weight: 300; }
+.filed__list li { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.filed__type { font-size: 14px; color: var(--ink-3); text-decoration: none; }
+a.filed__type:hover { color: var(--amber-ink); }
+.filed__body { display: grid; gap: 4px; text-decoration: none; transition: padding 0.5s var(--ease); }
+.filed__body:hover { padding-left: 12px; }
+.filed__title { font-size: 17px; font-weight: 300; }
 .filed__title b { font-weight: 600; transition: color 0.5s var(--ease); }
-.filed__list a:hover .filed__title b { color: var(--amber-ink); }
-.filed__meaning { grid-area: meaning; font-size: 14px; color: var(--ink-3); }
-@media (max-width: 640px) { .filed__list a { grid-template-columns: 1fr; grid-template-areas: "type" "title" "meaning"; } }
+.filed__body:hover .filed__title b { color: var(--amber-ink); }
+.filed__meaning { font-size: 14px; color: var(--ink-3); }
+@media (max-width: 640px) { .filed__list li { grid-template-columns: 1fr; } }
 
 /* Ad slots: their own labelled space between sections, like an ad page in a newspaper. Never inside a story. */
 .ad { padding: 0; }
@@ -433,3 +438,27 @@ html { scrollbar-color: var(--ink-3) var(--paper); }
 @media (max-width: 760px) {
   .ad__box, .ad__unit { width: var(--mw); height: var(--mh); }
 }
+
+/* Guides and the about page: an editorial header, numbered sections, a navy checklist. */
+.guide__head { padding: clamp(56px, 9vw, 128px) 0 clamp(40px, 6vw, 72px); border-bottom: 1px solid var(--rule); }
+.guide__head .meta { margin-bottom: 20px; }
+.guide__head .meta a { text-decoration: none; }
+.guide__title { font-size: clamp(2.4rem, 6vw, 4.6rem); margin-bottom: 28px; }
+.guide__sec + .guide__sec { border-top: 1px solid var(--rule); }
+.guide__sec { padding: clamp(56px, 8vw, 112px) 0; }
+.guide__h { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 600; display: flex; gap: 14px; align-items: baseline; }
+.guide__h .num { font-weight: 300; color: var(--amber-ink); }
+.prose a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.prose a:hover { color: var(--amber-ink); }
+.checklist { list-style: none; counter-reset: c; margin: 0; padding: 0; border-top: 1px solid var(--navy-rule); }
+.checklist li { counter-increment: c; display: grid; grid-template-columns: 2.4em 1fr; padding: 18px 0; border-bottom: 1px solid var(--navy-rule); color: var(--on-navy); font-size: 17px; line-height: 1.6; }
+.checklist li::before { content: counter(c); color: var(--amber); font-variant-numeric: tabular-nums; font-weight: 300; }
+.guide-list { list-style: none; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.guide-list a { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: padding 0.5s var(--ease); }
+.guide-list a:hover { padding-left: 12px; }
+.guide-list b { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; letter-spacing: -0.02em; transition: color 0.5s var(--ease); }
+.guide-list a:hover b { color: var(--amber-ink); }
+.guide-list span { color: var(--ink-2); font-size: 16px; line-height: 1.7; }
+@media (max-width: 640px) { .guide-list a { grid-template-columns: 1fr; gap: 6px; } }
+.define a { color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.define a:hover { color: var(--amber-ink); }

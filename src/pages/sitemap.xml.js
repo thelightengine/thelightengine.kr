@@ -1,10 +1,12 @@
 // Every page for search engines: home, each article, the policy pages.
 import { articles } from '../lib/data.js';
+import { GUIDES } from '../lib/guides.js';
 
 export function GET({ site }) {
   const urls = [
     ['/', articles[0]?.date],
     ...articles.map((a) => [`/a/${a.id}/`, a.date]),
+    ['/about/'], ['/guide/'], ...GUIDES.map((g) => [`/guide/${g.slug}/`]),
     ['/legal/terms/'], ['/legal/privacy/'],
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
