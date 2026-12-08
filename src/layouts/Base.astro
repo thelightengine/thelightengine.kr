@@ -49,6 +49,7 @@ const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 오늘�
           <a href="/legal/terms/">이용약관</a>
           <a href="/legal/privacy/">개인정보처리방침</a>
           <a href={SITE.instagram} rel="noopener">인스타그램</a>
+          {SITE.contact && <a href={`mailto:${SITE.contact}`}>문의</a>}
         </nav>
       </div>
     </footer>
