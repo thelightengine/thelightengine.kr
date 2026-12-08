@@ -1,0 +1,25 @@
+---
+// Shared frame for policy pages: title, effective date, a contents list, then numbered sections.
+import Base from './Base.astro';
+const { title, description, effective, sections } = Astro.props;
+---
+<Base title={title} description={description}>
+  <article class="legal">
+    <header class="legal__head">
+      <div class="wrap">
+        <h1 class="display legal__title">{title}</h1>
+        <p class="meta"><span>시행일 <time datetime={effective.iso}>{effective.label}</time></span></p>
+      </div>
+    </header>
+    <div class="wrap legal__body">
+      <nav class="legal__toc" aria-label="목차">
+        <ol>
+          {sections.map((s, i) => <li><a href={`#s${i + 1}`}><span class="num">{i + 1}</span>{s}</a></li>)}
+        </ol>
+      </nav>
+      <div class="legal__text">
+        <slot />
+      </div>
+    </div>
+  </article>
+</Base>

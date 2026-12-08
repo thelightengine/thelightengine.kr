@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Market from '../components/Market.astro';
+import Ad from '../components/Ad.astro';
+import { articles, feed, market, ART, SITE, dotDate, josa } from '../lib/data.js';
+
+const [lead, ...rest] = articles;
+const counts = Object.entries(
+  feed.reduce((m, f) => ((m[f.type] = (m[f.type] ?? 0) + 1), m), {}),
+).sort((x, y) => y[1] - x[1]);
+const days = feed.length ? [feed.at(-1).date, feed[0].date].sort() : [];
+const marquee = feed.filter((f, i) => feed.findIndex((g) => g.company === f.company && g.type === f.type) === i).slice(0, 24);
+
+const TYPES = [
+  ['유상증자', '새 주식을 발행해 자금을 모읍니다. 주식 수가 늘어 기존 주주의 지분율이 낮아집니다.'],
+  ['전환사채(CB)', '나중에 주식으로 바꿀 수 있는 채권입니다. 전환되면 주식 수가 늘어납니다.'],
+  ['감자', '자본금을 줄입니다. 주식 수가 줄어듭니다.'],
+  ['무상증자', '대가 없이 주식을 나눠 줍니다. 회사 가치는 그대로이고 주식 수만 늘어납니다.'],
+  ['최대주주 변경', '회사의 최대주주가 바뀝니다.'],
+  ['횡령·배임', '경영진이나 직원의 횡령·배임 혐의가 생겼거나 진행 상황이 바뀌었다는 공시입니다.'],
+];
+const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
+---
+<Base description="그날 나온 주요 공시를 모아, 공시에 적힌 숫자 그대로 보여 드립니다. 투자 권유가 아닙니다.">
+  <header class="hero">
+    <div class="wrap">
+      <h1 class="display" data-split>The Light Engine<strong>오늘의 공시를 숫자 그대로</strong></h1>
+      <p class="lede hero__meta">유상증자, 전환사채, 최대주주 변경처럼 회사의 주식과 지배구조가 바뀌는 공시를 골라, 무엇이 바뀌는지 한눈에 보이게 정리합니다.</p>
+    </div>
+    <figure class="hero__figure">
+      <div class="grow" data-grow>
+        <img src={ART.home.src} alt={ART.home.alt} width="1536" height="768" fetchpriority="high" />
+      </div>
+    </figure>
+  </header>
+
+  {marquee.length > 0 && (
+    <section class="navy" aria-label="최근 공시 흐름" style="margin-top:clamp(40px,6vw,80px)">
+      <div class="marquee">
+        <div class="marquee__track">
+          {[0, 1].map((dup) => (
+            <div aria-hidden={dup ? 'true' : undefined} style="display:flex">
+              {marquee.map((f) => (
+                <span class="marquee__item"><i aria-hidden="true"></i><b>{f.company}</b> {f.type}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+ {market && <Market r={market} />}
+
+  <section class="section" id="latest" aria-labelledby="latest-h">
+    <div class="wrap">
+      <h2 class="h2" id="latest-h" style="margin-bottom:clamp(40px,5vw,64px)">최근<br /><strong>정리한 공시</strong></h2>
+      {lead && (
+        <a class="lead-story" href={`/a/${lead.id}/`}>
+          <div class="lead-story__img"><img src={(ART[lead.kind] ?? ART.default).src} alt="" width="1536" height="768" /></div>
+          <div>
+            <h3 class="h2">{lead.company.name}<br /><strong>{lead.headline}</strong></h3>
+            <p class="meta" style="margin-bottom:16px"><time datetime={lead.date}>{dotDate(lead.date)}</time><span>{lead.company.market}</span><span>{lead.kind_label}</span></p>
+            <p class="lede" style="font-size:1.05rem">지금까지 발행된 주식의 {lead.shares.pct_of_before}%에 해당하는 새 주식입니다. {josa(lead.company.name, '이', '가')} 공시한 숫자를 그대로 정리했습니다.</p>
+          </div>
+        </a>
+      )}
+      <ol class="rows">
+        {rest.map((a) => (
+          <li class="row">
+            <a href={`/a/${a.id}/`}>
+              <time datetime={a.date}>{dotDate(a.date)}</time>
+              <span class="row__title"><b>{a.company.name}</b> {a.headline}</span>
+              <span class="row__pct">기존 대비 {a.shares.pct_of_before}%</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {counts.length > 0 && (
+    <section class="navy stats" aria-labelledby="counts-h">
+      <div class="wrap">
+        <h2 class="h2" id="counts-h">최근 나온<br /><strong>주요 공시</strong></h2>
+        <div class="counts" style="margin-top:48px">
+          {counts.map(([type, n]) => (
+            <div class="stat">
+              <div class="stat__value"><span data-count={n}>{n}</span><span class="stat__unit">건</span></div>
+              <p class="stat__label">{type}</p>
+            </div>
+          ))}
+        </div>
+        <p class="stats__note">{days.length ? `${dotDate(days[0])}–${dotDate(days[1])}` : ''} 코스피·코스닥 상장사가 낸 주요사항보고서 기준(정정 공시 제외). 출처: 금융감독원 OpenDART.</p>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="types" aria-labelledby="types-h">
+    <div class="wrap strip-head">
+      <h2 class="h2" id="types-h" style="margin:0">공시 유형<br /><strong>한 줄 설명</strong></h2>
+    </div>
+    <div class="strip">
+      {TYPES.map(([name, text]) => (
+        <div class="type-tile">
+          <h3>{name}</h3>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Ad id="home_close" />
+
+  <section class="navy close">
+    <div class="wrap">
+      <h2 class="h2">매일 나오는 공시를<br /><strong>모아 보여 드립니다</strong></h2>
+      <p>새 공시가 나오면 인스타그램에 먼저 올리고, 자세한 내용은 이곳에 정리합니다. {SITE.notice}</p>
+      <a class="btn btn--amber" href={SITE.instagram} rel="noopener">인스타그램에서 보기 <Fragment set:html={arrow} /></a>
+    </div>
+  </section>
+</Base>

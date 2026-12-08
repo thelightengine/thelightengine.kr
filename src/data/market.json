@@ -1,0 +1,34 @@
+{
+ "generated_for": "2026-12-04",
+ "filings": null,
+ "market": {
+  "date": "2026-12-04",
+  "prev": null,
+  "markets": {
+   "KOSPI": {
+    "label": "코스피",
+    "change_pct": -5.01,
+    "count": 935,
+    "up": 127,
+    "down": 759,
+    "flat": 49,
+    "amount": 26045700715294
+   },
+   "KOSDAQ": {
+    "label": "코스닥",
+    "change_pct": -5.92,
+    "count": 1837,
+    "up": 288,
+    "down": 1404,
+    "flat": 145,
+    "amount": 9343717626431
+   }
+  },
+  "sectors": [],
+  "coverage": {
+   "classified": 202,
+   "total": 2772
+  }
+ },
+ "snapshot": true
+}

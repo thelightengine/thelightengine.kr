@@ -1,0 +1,111 @@
+---
+// Home: the newest close (markets, breadth, sectors) and the newest day of filings.
+// Written nightly by the kstock-data job; every figure is a fact or our labelled calculation.
+import { longDate, dotDate, won } from '../lib/data.js';
+import Ad from './Ad.astro';
+const { r } = Astro.props;
+const m = r.market;
+const f = r.filings;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const abs = (v) => Math.abs(v ?? 0);
+const share = (n, t) => `${((n / t) * 100).toFixed(2)}%`;
+const showSectors = m?.sectors?.length && m.coverage.classified / m.coverage.total >= 0.9;
+const maxAbs = showSectors ? Math.max(...m.sectors.map((s) => abs(s.change_pct)), 0.5) : 1;
+const groups = f ? f.groups.filter((g) => g.n > 0) : [];
+// At most 8 large events: one per company, in a fixed order of event type (never by price or size of move).
+const TYPE_ORDER = ['유상증자', 'CB·BW·EB 발행', '최대주주 변경', '최대주주 변경 계약', '감자', '합병·분할 등', '횡령·배임', '상장폐지·관리종목·거래정지 등'];
+const rank = (t) => (TYPE_ORDER.indexOf(t) + 1 || 99);
+const seen = new Set();
+const allEvents = f ? f.events.filter((e) => !seen.has(e.company) && seen.add(e.company)) : [];
+const events = [...allEvents].sort((x, y) => rank(x.type) - rank(y.type)).slice(0, 8);
+const moreEvents = f ? f.events.length - events.length : 0;
+---
+{m && (
+  <section class="section market" id="market" aria-labelledby="market-h">
+    <div class="wrap">
+      <div class="split">
+        <div class="split__aside">
+          <h2 class="h2" id="market-h">{longDate(m.date)} 장 마감<br /><strong>시장은 이렇게 움직였습니다</strong></h2>
+          <p class="lede" style="font-size:1.05rem">코스피·코스닥에 상장된 모든 종목의 하루 등락을 시가총액 크기만큼 반영해 평균을 냈습니다. 지수와 조금 다를 수 있습니다.</p>
+        </div>
+        <div class="mk">
+          {(['KOSPI', 'KOSDAQ']).map((k) => {
+            const x = m.markets[k];
+            return (
+              <div class="mk__item">
+                <p class="mk__name">{x.label}</p>
+                <p class="mk__move num">{sign(x.change_pct)}<span data-count={abs(x.change_pct)} data-decimals="2">{abs(x.change_pct).toFixed(2)}</span>%</p>
+                <span class="mk__breadth" role="img" aria-label={`오른 종목 ${x.up}개, 보합 ${x.flat}개, 내린 종목 ${x.down}개`}>
+                  <i class="is-up" style={`width:${share(x.up, x.count)}`}></i><i class="is-flat" style={`width:${share(x.flat, x.count)}`}></i><i class="is-down" style={`width:${share(x.down, x.count)}`}></i>
+                </span>
+                <p class="mk__legend num"><span><i class="is-up"></i>오른 종목 {x.up.toLocaleString('ko-KR')}</span><span><i class="is-flat"></i>보합 {x.flat.toLocaleString('ko-KR')}</span><span><i class="is-down"></i>내린 종목 {x.down.toLocaleString('ko-KR')}</span></p>
+                <p class="mk__value">거래대금 약 {won(x.amount)}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {showSectors && (
+        <div class="sectors">
+          <h3 class="sectors__h">업종별로 보면</h3>
+          <ol class="sectors__list">
+            {m.sectors.map((s) => (
+              <li class="sector">
+                <span class="sector__name">{s.name}</span>
+                <span class="sector__bar" aria-hidden="true"><i data-fill class={s.change_pct < 0 ? 'is-down' : 'is-up'} style={`--w:${(abs(s.change_pct) / maxAbs) * 50}%`}></i></span>
+                <span class="sector__move num">{sign(s.change_pct)}{abs(s.change_pct).toFixed(2)}%</span>
+                <span class="sector__meta">{s.count}개 종목 · 시가총액 큰 회사 {s.largest.map((c) => `${c.name} ${sign(c.change_pct)}${abs(c.change_pct).toFixed(2)}%`).join(', ')}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      <p class="note" style="margin-top:40px">
+        출처: 금융위원회 주식시세정보(공공데이터포털), {dotDate(m.date)} 종가 기준. 등락률은 전 거래일 시가총액으로 가중 평균해 계산한 값입니다.
+        {showSectors && ' 업종은 금융감독원 OpenDART 기업개황의 표준산업분류로 묶었습니다.'}
+        공공데이터는 다음 거래일 오후에 공개되어 하루 늦게 반영됩니다.
+      </p>
+    </div>
+  </section>
+)}
+
+{m && f && f.total > 0 && <Ad id="home_market" />}
+
+{f && f.total > 0 && (
+  <section class="section filed" aria-labelledby="filed-h">
+    <div class="wrap">
+      <div class="split">
+        <div class="split__aside">
+          <h2 class="h2" id="filed-h">{longDate(f.date)}<br /><strong>나온 공시 {f.total.toLocaleString('ko-KR')}건</strong></h2>
+          <p class="lede" style="font-size:1.05rem">코스피·코스닥 {f.companies.toLocaleString('ko-KR')}개 회사가 낸 공시를 종류별로 셌습니다(정정 공시 제외).</p>
+        </div>
+        <ul class="filed__groups">
+          {groups.map((g) => (
+            <li><span>{g.name}</span><b class="num">{g.n.toLocaleString('ko-KR')}<small>건</small></b></li>
+          ))}
+        </ul>
+      </div>
+
+      {events.length > 0 && (
+        <div class="filed__events">
+          <h3 class="sectors__h">큰 사안</h3>
+          <ul class="filed__list">
+            {events.map((e) => (
+              <li>
+                <a href={e.url} rel="noopener">
+                  <span class="filed__type">{e.type}</span>
+                  <span class="filed__title"><b>{e.company}</b> {e.title}</span>
+                  <span class="filed__meaning">{e.meaning}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {moreEvents > 0 && <p class="note">그 밖의 큰 사안 {moreEvents}건은 DART 공시목록에서 볼 수 있습니다.</p>}
+        </div>
+      )}
+      <p class="note" style="margin-top:32px">출처: 금융감독원 OpenDART 공시목록. 공시 종류는 보고서 제목으로 나눴습니다. 원문은 각 항목을 누르면 DART에서 열립니다.</p>
+    </div>
+  </section>
+)}

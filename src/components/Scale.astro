@@ -1,0 +1,28 @@
+---
+import { eok, dotDate } from '../lib/data.js';
+const { a } = Astro.props;
+const s = a.context.scale;
+const st = a.context.statement;
+const rows = [
+  s.marcap != null && { label: '시가총액 대비', pct: s.marcap, base: `시가총액 ${eok(s.marcap_value)} (${dotDate(s.marcap_date)} 종가 기준)` },
+  s.cash != null && { label: '보유 현금 대비', pct: s.cash, base: `현금및현금성자산 ${eok(s.cash_value)} (${st.period} 말)` },
+  s.revenue != null && { label: '최근 4분기 매출 대비', pct: s.revenue, base: `최근 4분기 매출 합계 ${eok(s.revenue_value)}` },
+].filter(Boolean);
+---
+<section class="section" aria-labelledby="scale-h">
+  <div class="wrap split">
+    <div class="split__aside">
+      <h2 class="h2" id="scale-h">이 회사에<br /><strong>얼마나 큰 돈인가</strong></h2>
+      <p class="lede" style="font-size:1.05rem">이번에 모으는 {eok(a.funds.total)}을 회사의 크기와 나란히 놓았습니다. 비율은 공시와 공개 자료의 숫자로 계산했습니다.</p>
+    </div>
+    <ul class="ratios">
+      {rows.map((r) => (
+        <li class="ratio">
+          <div class="ratio__head"><span class="ratio__label">{r.label}</span><span class="ratio__pct num"><span data-count={r.pct} data-decimals="1">{r.pct.toLocaleString('ko-KR')}</span>%</span></div>
+          <span class="ratio__track" aria-hidden="true"><i data-fill style={`--w:${Math.min(r.pct, 100)}%`}></i>{r.pct > 100 && <em>100% 넘음</em>}</span>
+          <p class="ratio__base">{r.base}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

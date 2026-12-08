@@ -1,0 +1,200 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scale from '../../components/Scale.astro';
+import Finances from '../../components/Finances.astro';
+import Insiders from '../../components/Insiders.astro';
+import Reaction from '../../components/Reaction.astro';
+import Valuation from '../../components/Valuation.astro';
+import Ad from '../../components/Ad.astro';
+import { articles, ART, SITE, fmt, won, wonParts, dotDate, longDate, josa } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+
+const { a } = Astro.props;
+const c = a.company;
+const art = ART[a.kind] ?? ART.default;
+const funds = wonParts(a.funds.total);
+const after = a.shares.before + a.shares.new;
+const purposes = a.funds.purposes.map((p) => p.label).join(', ');
+const m = a.method || '';
+const dilutionNote = m.includes('제3자')
+  ? '새 주식은 공시에 정해진 제3자에게 배정됩니다. 기존 주주는 이번 증자로 새 주식을 받지 않으므로, 같은 수의 주식을 갖고 있어도 전체에서 차지하는 비율(지분율)이 그만큼 낮아집니다.'
+  : m.includes('주주배정')
+    ? '새 주식은 기존 주주에게 먼저 배정됩니다. 배정받은 주식을 사지 않으면, 같은 수의 주식을 갖고 있어도 전체에서 차지하는 비율(지분율)이 그만큼 낮아집니다.'
+    : m.includes('일반공모')
+      ? '새 주식은 일반 투자자의 청약을 받아 배정됩니다. 기존 주주가 이번 증자에서 새 주식을 받지 않으면, 같은 수의 주식을 갖고 있어도 전체에서 차지하는 비율(지분율)이 그만큼 낮아집니다.'
+      : '이번 증자에서 새 주식을 받지 않는 주주는, 같은 수의 주식을 갖고 있어도 전체에서 차지하는 비율(지분율)이 그만큼 낮아집니다.';
+const ctx = a.context;
+const others = articles.filter((x) => x.id !== a.id).slice(0, 6);
+const description = `${c.name}(${c.market}) ${longDate(a.date)} 유상증자 공시: 새 주식 ${fmt(a.shares.new)}주, 약 ${won(a.funds.total)}. 공시 숫자 그대로 정리했습니다.`;
+const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
+---
+<Base title={`${c.name} 유상증자`} description={description} image={art.src}>
+  <article>
+    <header class="hero">
+      <div class="wrap">
+        <h1 class="display" data-split>
+          {c.name}
+          <strong>{a.headline}</strong>
+        </h1>
+        <p class="meta hero__meta">
+          <time datetime={a.date}>{dotDate(a.date)}</time>
+          <span>{c.market} {c.stock_code}</span>
+          <span>{a.kind_label}</span>
+        </p>
+        <p class="meta"><span class="num">접수번호 {a.source.rcept_no}</span></p>
+        <a class="source-link" href={a.source.url} rel="noopener">DART 원문 보기 <Fragment set:html={arrow} /></a>
+      </div>
+      <figure class="hero__figure">
+        <div class="grow" data-grow>
+          <img src={art.src} alt={art.alt} width="1536" height="768" fetchpriority="high" />
+        </div>
+        <figcaption class="caption">분위기를 전하는 이미지입니다. 공시한 회사와는 관계없습니다.</figcaption>
+      </figure>
+    </header>
+
+    <section class="navy stats" aria-label="핵심 숫자">
+      <div class="wrap">
+        <div class="stats__grid">
+          <div class="stat">
+            <div class="stat__value"><span data-count={a.shares.new}>{fmt(a.shares.new)}</span><span class="stat__unit">주</span></div>
+            <p class="stat__label">새로 발행하는 보통주</p>
+          </div>
+          <div class="stat">
+            <div class="stat__value"><span data-count={a.shares.pct_of_before} data-decimals="2">{a.shares.pct_of_before}</span><span class="stat__unit">%</span></div>
+            <p class="stat__label">지금까지 발행된 주식 {fmt(a.shares.before)}주 대비</p>
+          </div>
+          <div class="stat">
+            <div class="stat__value">약 <span data-count={funds.value} data-decimals={funds.decimals}>{funds.value}</span><span class="stat__unit">{funds.unit}</span></div>
+            <p class="stat__label">모으는 돈 ({fmt(a.funds.total)}원)</p>
+          </div>
+        </div>
+        <p class="stats__note">출처: {a.source.name}. 비율은 공시에 적힌 주식 수로 계산한 값입니다.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split">
+        <div class="split__aside">
+          <h2 class="h2">무엇을<br /><strong>공시했나</strong></h2>
+          <p class="define"><b>{a.kind_label}</b> {a.kind_meaning}</p>
+        </div>
+        <div>
+          <div class="prose lede">
+            <p>{josa(c.name, '이', '가')} {longDate(a.date)} 유상증자를 결정했다고 공시했습니다. 새 보통주 {fmt(a.shares.new)}주를 {a.method} 방식으로 발행해 약 {won(a.funds.total)}을 모읍니다.</p>
+            <p>공시에 적힌 자금의 쓰임은 {purposes}입니다.</p>
+          </div>
+          <table class="facts" style="margin-top:48px">
+            <caption>공시에 적힌 내용</caption>
+            <tbody>
+              <tr><th scope="row">발행 방식</th><td>{a.method}</td></tr>
+              <tr><th scope="row">새로 발행하는 보통주</th><td class="num">{fmt(a.shares.new)}주</td></tr>
+              <tr><th scope="row">증자 전 발행주식 총수</th><td class="num">{fmt(a.shares.before)}주</td></tr>
+              <tr><th scope="row">1주당 액면가</th><td class="num">{fmt(a.par_value)}원</td></tr>
+              {a.funds.purposes.map((p) => (
+                <tr><th scope="row">{p.label}</th><td class="num">{fmt(p.amount)}원</td></tr>
+              ))}
+              {a.funds.implied_price && (
+                <tr><th scope="row">모으는 돈 ÷ 새 주식 수</th><td class="num">약 {fmt(a.funds.implied_price)}원<small>계산한 값입니다. 실제 발행가는 공시 원문과 이후 공시를 확인하세요.</small></td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <Ad id="article_top" size="rect" />
+
+    {ctx && <Scale a={a} />}
+    {ctx && <Finances a={a} />}
+    {ctx?.valuation && <Valuation a={a} />}
+
+    <section class="navy dilute" aria-labelledby="dilute-h" data-dilute style={`--share:${a.shares.pct_of_after}%`}>
+      <div class="wrap dilute__in">
+        <h2 class="h2" id="dilute-h">주식 수가<br /><strong>이만큼 늘어납니다</strong></h2>
+        <div class="bar" role="img" aria-label={`증자 전 ${fmt(a.shares.before)}주, 새 주식 ${fmt(a.shares.new)}주. 증자 후 전체의 ${a.shares.pct_of_after}%가 새 주식입니다.`}>
+          <div class="bar__old"></div>
+          <div class="bar__new" data-bar-new></div>
+        </div>
+        <div class="bar__legend">
+          <span>지금까지 <b class="num">{fmt(a.shares.before)}주</b></span>
+          <span class="is-new">새 주식 <b class="num">{fmt(a.shares.new)}주</b></span>
+        </div>
+        <div class="dilute__text split" style="margin-top:56px">
+          <div>
+            <p class="dilute__pct"><span data-count={a.shares.pct_of_after} data-decimals="2" data-scrub>{a.shares.pct_of_after}</span>%</p>
+            <p class="dilute__label">증자 후 전체 주식에서 새 주식이 차지하는 비중</p>
+          </div>
+          <div class="prose">
+            <p>증자 후 전체 주식은 {fmt(after)}주가 됩니다. 이 가운데 {a.shares.pct_of_after}%가 이번에 새로 발행하는 주식입니다.</p>
+            <p>{dilutionNote}</p>
+            {ctx?.shares_3y?.from && (
+              <p class="note note--navy">상장 주식 수 {dotDate(ctx.shares_3y.from_date)} {fmt(ctx.shares_3y.from)}주 → {dotDate(ctx.asof)} {fmt(ctx.shares_3y.to)}주 ({ctx.shares_3y.pct > 0 ? '+' : ''}{ctx.shares_3y.pct}%). 이번 증자는 아직 반영되지 않은 숫자입니다. 주식 병합이나 감자가 있었다면 줄어든 값으로 나옵니다.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    {ctx && <Insiders a={a} />}
+    {ctx && <Reaction a={a} />}
+
+    <Ad id="article_bottom" />
+
+    <section class="section" >
+      <div class="wrap split">
+        <div class="split__aside"><h2 class="h2">회사<br /><strong>정보</strong></h2></div>
+        <table class="facts">
+          <tbody>
+            <tr><th scope="row">회사명</th><td>{c.name}{c.name_en && <small>{c.name_en}</small>}</td></tr>
+            <tr><th scope="row">시장 · 종목코드</th><td class="num">{c.market} · {c.stock_code}</td></tr>
+            {c.founded && <tr><th scope="row">설립</th><td class="num">{c.founded}년</td></tr>}
+            {c.city && <tr><th scope="row">본사</th><td>{c.city}</td></tr>}
+            {c.homepage && <tr><th scope="row">홈페이지</th><td><a href={`https://${c.homepage.replace(/^https?:\/\//, '')}`} rel="noopener nofollow">{c.homepage}</a></td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="navy source" aria-labelledby="src-h">
+      <div class="wrap">
+        <h2 class="h2" id="src-h" style="font-size:clamp(1.5rem,3vw,2.2rem)">출처</h2>
+        <dl class="source__grid">
+          <div><dt>공시</dt><dd>{a.source.name}</dd></div>
+          <div><dt>접수번호</dt><dd class="num">{a.source.rcept_no}</dd></div>
+          <div><dt>원문</dt><dd><a href={a.source.url} rel="noopener">DART에서 보기</a></dd></div>
+        </dl>
+        <p class="source__notice">{SITE.notice} 숫자는 공시 원문에서 그대로 옮겼고, 비율과 1주당 금액은 그 숫자로 계산했습니다.</p>
+      </div>
+    </section>
+  </article>
+
+  {others.length > 0 && (
+    <section class="section" aria-labelledby="more-h">
+      <div class="wrap strip-head">
+        <h2 class="h2" id="more-h" style="margin:0">다른<br /><strong>최근 공시</strong></h2>
+        <a class="btn" href="/#latest">전체 보기 <Fragment set:html={arrow} /></a>
+      </div>
+      <div class="strip">
+        {others.map((o) => (
+          <a class="tile type-tile" href={`/a/${o.id}/`}>
+                        <p class="tile__title">{o.company.name}, {o.headline}</p>
+            <p class="tile__fig">기존 주식 대비 <b class="num">{o.shares.pct_of_before}%</b></p>
+            <p class="tile__meta">{dotDate(o.date)} · {o.company.market} · {o.kind_label}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="navy close">
+    <div class="wrap">
+      <h2 class="h2">매일 나오는 공시를<br /><strong>모아 보여 드립니다</strong></h2>
+      <p>새 공시가 나오면 인스타그램에 먼저 올리고, 자세한 내용은 이곳에 정리합니다.</p>
+      <a class="btn btn--amber" href={SITE.instagram} rel="noopener">인스타그램에서 보기 <Fragment set:html={arrow} /></a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,29 @@
+---
+// One fixed ad slot, placed by hand between sections (AdSense Auto ads stay off).
+// - With an AdSense publisher ID and a slot ID in SITE.adsense: a fixed-size unit, labelled 광고, loaded last.
+// - Without them: nothing, unless the build sets AD_PREVIEW=1, which draws a placeholder of the same size for review.
+// The space is reserved up front so the page never jumps when an ad arrives.
+import { SITE } from '../lib/data.js';
+// `id` names the slot (Astro reserves the attribute `slot`).
+const { id: slot, size = 'band' } = Astro.props;
+const ads = SITE.adsense;
+const unit = ads.client && ads.slots[slot];
+const preview = !unit && import.meta.env.AD_PREVIEW === '1';
+const dims = { band: { d: [728, 90], m: [320, 100] }, rect: { d: [336, 280], m: [300, 250] } }[size];
+---
+{(unit || preview) && (
+  <aside class={`ad ad--${size}`} aria-label="광고" style={`--dw:${dims.d[0]}px;--dh:${dims.d[1]}px;--mw:${dims.m[0]}px;--mh:${dims.m[1]}px`}>
+    <div class="wrap">
+      <div class="ad__in">
+      <p class="ad__label">광고</p>
+      <div class="ad__box">
+        {unit ? (
+          <ins class="adsbygoogle ad__unit" data-ad-client={ads.client} data-ad-slot={unit}></ins>
+        ) : (
+          <span class="ad__ph num">광고 자리 · {slot} · {dims.d.join('×')} (휴대폰 {dims.m.join('×')})</span>
+        )}
+      </div>
+      </div>
+    </div>
+  </aside>
+)}

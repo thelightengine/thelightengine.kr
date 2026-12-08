@@ -1,0 +1,54 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../styles/global.css';
+import { SITE } from '../lib/data.js';
+
+const { title, description, image } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 오늘의 공시`;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="theme-color" content="#f4f5f7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="masthead" data-masthead>
+      <div class="masthead__in">
+        <a class="wordmark" href="/" aria-label="The Light Engine 홈">The Light Engine<span>.</span></a>
+        <nav aria-label="사이트">
+          <a href="/#latest">최근 공시</a>
+          <a href="/#types">공시 유형</a>
+          <a href={SITE.instagram} rel="noopener">인스타그램</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="wrap footer__in">
+        <p class="footer__brand">The Light Engine<span>.</span></p>
+        <p class="footer__notice">{SITE.notice}</p>
+        <p class="footer__src">공시 출처: 금융감독원 전자공시시스템(DART), OpenDART API · 시세 출처: 금융위원회 주식시세정보(공공데이터포털)</p>
+        <nav aria-label="정책">
+          <a href="/legal/terms">이용약관</a>
+          <a href="/legal/privacy">개인정보처리방침</a>
+          <a href={SITE.instagram} rel="noopener">인스타그램</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/motion.js';
+      import '../scripts/ads.js';
+    </script>
+  </body>
+</html>

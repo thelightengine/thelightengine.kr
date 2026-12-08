@@ -1,0 +1,50 @@
+---
+import { fmt, dotDate, signed, study } from '../lib/data.js';
+const { a } = Astro.props;
+const { series, reaction: r, price } = a.context;
+const W = 640, H = 220, pad = 8;
+const closes = series.map((s) => s[1]);
+const lo = Math.min(...closes), hi = Math.max(...closes);
+const x = (i) => pad + (i / Math.max(series.length - 1, 1)) * (W - pad * 2);
+const y = (v) => pad + (1 - (v - lo) / Math.max(hi - lo, 1)) * (H - pad * 2);
+const path = series.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(s[1]).toFixed(1)}`).join(' ');
+const fi = series.findIndex((s) => s[0] >= a.date);
+const row = study?.rows?.[a.kind];
+const p = study?.period;
+---
+<section class="navy section" aria-labelledby="react-h">
+  <div class="wrap split">
+    <div class="split__aside">
+      <h2 class="h2" id="react-h">주가는<br /><strong>어떻게 움직였나</strong></h2>
+      <dl class="kv kv--navy">
+        <div><dt>공시 전 거래일 종가 → 최근 종가</dt><dd class="num">{signed(r.stock)}</dd><small>{dotDate(r.base_date)} {fmt(r.base_close)}원 → {dotDate(r.last_date)} {fmt(r.last_close)}원</small></div>
+        {r.market != null && <div><dt>같은 기간 {r.market_name} 전체</dt><dd class="num">{signed(r.market)}</dd><small>시가총액 가중, 계산한 값</small></div>}
+        <div><dt>최근 1년 주가 변화</dt><dd class="num">{signed(price.ret_1y)}</dd><small>1년 최고 {fmt(price.high_1y)}원 · 최저 {fmt(price.low_1y)}원</small></div>
+      </dl>
+    </div>
+    <div>
+      <figure class="chart chart--navy">
+        <figcaption class="chart__cap">최근 {series.length}거래일 종가 <span>점선이 공시일</span></figcaption>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`최근 ${series.length}거래일 종가, ${fmt(lo)}원에서 ${fmt(hi)}원 사이`}>
+          {fi >= 0 && <line x1={x(fi)} x2={x(fi)} y1="0" y2={H} class="chart__mark" />}
+          <path d={path} class="chart__line" data-draw />
+        </svg>
+      </figure>
+      {row && (
+        <div class="past">
+          <h3 class="past__h">지난 5년, 다른 회사의 {a.kind_label} 공시 뒤</h3>
+          <table class="facts facts--navy">
+            <thead><tr><th scope="col">공시 뒤</th><th scope="col" class="r">시장 대비 평균</th><th scope="col" class="r">오른 경우</th><th scope="col" class="r">사례</th><th scope="col" class="r">일관성</th></tr></thead>
+            <tbody>
+              {[['d2', '2거래일'], ['d6', '6거래일']].filter(([k]) => row[k]).map(([k, label]) => (
+                <tr><th scope="row">{label}</th><td class="num r">{signed(row[k].v)}</td><td class="num r">{row[k].up}%</td><td class="num r">{fmt(row[k].n)}건</td><td class="r">{row[k].trust}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="note">{dotDate(p.from)}–{dotDate(p.to)} 코스피·코스닥 상장사의 {a.kind_label} 공시(정정 제외) 뒤 실제 종가 변화를 같은 기간 시장과 비교한 평균입니다. 일관성은 사례가 많고 결과가 한쪽으로 고르게 나왔을수록 높습니다.</p>
+        </div>
+      )}
+      <p class="note">주가 출처: 금융위원회 주식시세정보(공공데이터포털).</p>
+    </div>
+  </div>
+</section>

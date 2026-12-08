@@ -1,0 +1,105 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { SITE } from '../../lib/data.js';
+
+const sections = [
+  '처리하는 개인정보',
+  '광고와 쿠키',
+  '처리를 맡기는 곳과 국외 이전',
+  '보유 기간과 파기',
+  '제3자 제공',
+  '이용자의 권리',
+  '안전 조치',
+  '개인정보 보호책임자',
+  '권익 침해 상담',
+  '방침의 변경',
+];
+const contact = SITE.contact;
+---
+<Legal title="개인정보처리방침" description="The Light Engine 개인정보처리방침: 회원가입 없이 운영되며, 접속 기록과 광고 쿠키, 문의 시 받는 정보의 처리 방법을 안내합니다." effective={SITE.policyDate} sections={sections}>
+  <p class="legal__lede">The Light Engine(이하 “이 사이트”)은 회원가입이 없고, 이름이나 전화번호를 받지 않습니다. 「개인정보 보호법」에 따라, 사이트를 운영하면서 생기거나 받는 정보를 어떻게 다루는지 알려 드립니다.</p>
+
+  <section id="s1">
+    <h2><span class="num">1</span>처리하는 개인정보</h2>
+    <table class="facts">
+      <thead><tr><th scope="col">언제</th><th scope="col">항목</th><th scope="col">목적</th></tr></thead>
+      <tbody>
+        <tr><td>사이트에 접속할 때 (자동 생성)</td><td>IP 주소, 브라우저·기기 정보, 접속 시각, 방문한 페이지</td><td>사이트 전송, 보안, 장애 대응</td></tr>
+        <tr><td>광고가 표시될 때 (자동 생성)</td><td>쿠키, 광고 식별자, 광고 노출·클릭 기록</td><td>광고 표시와 광고 성과 측정 (2항 참고)</td></tr>
+        <tr><td>이용자가 문의를 보낼 때</td><td>이메일 주소 또는 인스타그램 계정, 문의 내용</td><td>문의 답변, 오류 정정</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">2</span>광고와 쿠키</h2>
+    <p>이 사이트는 Google AdSense 광고를 싣습니다. Google을 비롯한 제3자 광고 회사는 쿠키를 사용해, 이용자가 이 사이트나 다른 사이트에 방문했던 기록을 바탕으로 광고를 보여 줄 수 있습니다. Google은 광고 쿠키를 사용해 이용자에게 맞춘 광고를 보여 줍니다.</p>
+    <p>맞춤 광고는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 끌 수 있으며, 제3자 광고 회사의 쿠키는 <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>에서 거부할 수 있습니다. Google이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" rel="noopener">Google 파트너 사이트 정책</a>에서 볼 수 있습니다.</p>
+    <p>브라우저 설정에서 쿠키 저장을 거부할 수도 있습니다. 쿠키를 거부해도 이 사이트의 글은 그대로 읽을 수 있습니다. 이 사이트는 광고 외의 목적으로 쿠키를 쓰지 않습니다.</p>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">3</span>처리를 맡기는 곳과 국외 이전</h2>
+    <p>이 사이트는 아래 회사의 서비스를 이용하며, 그 과정에서 1항의 정보가 해당 회사의 서버(국외 포함)에 저장·처리됩니다. 정보는 이용자가 사이트에 접속하거나 광고가 표시될 때 네트워크를 통해 전송됩니다.</p>
+    <table class="facts">
+      <thead><tr><th scope="col">받는 곳</th><th scope="col">국가</th><th scope="col">항목</th><th scope="col">목적 · 보유 기간</th></tr></thead>
+      <tbody>
+        <tr><td>Cloudflare, Inc.</td><td>미국 등</td><td>접속 기록</td><td>사이트 호스팅·보안 · 해당 회사 정책에 따름</td></tr>
+        <tr><td>Google LLC</td><td>미국 등</td><td>쿠키, 광고 식별자, 광고 노출·클릭 기록</td><td>광고 표시·측정 · 해당 회사 정책에 따름</td></tr>
+      </tbody>
+    </table>
+    <p class="note">국외 이전을 원하지 않으면 2항의 방법으로 광고 쿠키를 거부할 수 있습니다. 접속 기록은 사이트를 전송하는 데 꼭 필요해 거부할 수 없습니다.</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">4</span>보유 기간과 파기</h2>
+    <p>문의로 받은 정보는 답변을 마친 뒤 1년 안에 지웁니다. 다만 같은 문의가 이어지는 동안에는 보관할 수 있습니다. 전자 파일은 복구할 수 없는 방법으로 지웁니다.</p>
+    <p>접속 기록과 광고 관련 정보는 3항의 각 회사가 자사 정책에 따라 보관하고 지웁니다.</p>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">5</span>제3자 제공</h2>
+    <p>이 사이트는 이용자의 개인정보를 다른 곳에 팔거나 제공하지 않습니다. 법령에 따라 수사기관 등이 요구하는 경우는 예외입니다.</p>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">6</span>이용자의 권리</h2>
+    <p>이용자는 이 사이트가 가진 자신의 개인정보에 대해 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다. 8항의 연락처로 요청하시면 지체 없이 처리하고 결과를 알려 드립니다.</p>
+    <p>이 사이트는 만 14세 미만 아동의 개인정보를 일부러 받지 않습니다.</p>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">7</span>안전 조치</h2>
+    <p>사이트는 HTTPS로만 전송합니다. 문의 내용은 접근이 제한된 계정에만 보관하며, 필요한 사람 외에는 볼 수 없습니다.</p>
+  </section>
+
+  <section id="s8">
+    <h2><span class="num">8</span>개인정보 보호책임자</h2>
+    <table class="facts">
+      <tbody>
+        <tr><th scope="row">책임자</th><td>The Light Engine 운영자</td></tr>
+        <tr><th scope="row">연락처</th><td>{contact
+          ? <a href={`mailto:${contact}`}>{contact}</a>
+          : <><a href={SITE.instagram} rel="noopener">인스타그램</a> 메시지</>}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s9">
+    <h2><span class="num">9</span>권익 침해 상담</h2>
+    <p>개인정보 침해에 관한 상담이나 신고는 아래 기관에 할 수 있습니다.</p>
+    <table class="facts">
+      <tbody>
+        <tr><th scope="row">개인정보침해신고센터</th><td><a href="https://privacy.kisa.or.kr" rel="noopener">privacy.kisa.or.kr</a> · <span class="num">118</span></td></tr>
+        <tr><th scope="row">개인정보분쟁조정위원회</th><td><a href="https://www.kopico.go.kr" rel="noopener">kopico.go.kr</a> · <span class="num">1833-6972</span></td></tr>
+        <tr><th scope="row">대검찰청 사이버수사과</th><td><span class="num">1301</span></td></tr>
+        <tr><th scope="row">경찰청 사이버수사국</th><td><a href="https://ecrm.police.go.kr" rel="noopener">ecrm.police.go.kr</a> · <span class="num">182</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s10">
+    <h2><span class="num">10</span>방침의 변경</h2>
+    <p>이 방침을 바꿀 때는 시행 7일 전부터 이 페이지에 바뀌는 내용과 시행일을 알립니다.</p>
+  </section>
+</Legal>

@@ -1,0 +1,39 @@
+---
+import { fmt, dotDate } from '../lib/data.js';
+const { a } = Astro.props;
+const { trades, plans } = a.context.insiders;
+---
+<section class="section" aria-labelledby="ins-h">
+  <div class="wrap split">
+    <div class="split__aside">
+      <h2 class="h2" id="ins-h">회사 안쪽 사람들의<br /><strong>주식 거래</strong></h2>
+      <p class="lede" style="font-size:1.05rem">이번 공시 전후 180일 동안 임원과 주요주주가 신고한 보유 주식 변동입니다.</p>
+    </div>
+    <div>
+      {trades.length === 0 && plans.length === 0 && <p class="empty">이 기간에 신고된 임원·주요주주 거래가 없습니다.</p>}
+      {plans.length > 0 && (
+        <ul class="plans">
+          {plans.map((p) => (
+            <li><time datetime={p.date}>{dotDate(p.date)}</time> <b>{p.who}</b> 거래계획보고서 제출 <a class="tlink" href={p.url} rel="noopener">원문</a></li>
+          ))}
+        </ul>
+      )}
+      {trades.length > 0 && (
+        <table class="facts insiders">
+          <thead><tr><th scope="col">신고일</th><th scope="col">보고자</th><th scope="col" class="r">변동</th><th scope="col" class="r">변동 후 보유</th></tr></thead>
+          <tbody>
+            {trades.map((t) => (
+              <tr>
+                <td class="num"><a class="tlink" href={t.url} rel="noopener">{dotDate(t.date)}</a></td>
+                <td>{t.who}<small>{t.role}</small></td>
+                <td class="num r">{t.change > 0 ? '+' : t.change < 0 ? '−' : ''}{fmt(Math.abs(t.change ?? 0))}주</td>
+                <td class="num r">{fmt(t.after ?? 0)}주<small>{t.pct_after}%</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p class="note" style="margin-top:20px">출처: 금융감독원 OpenDART 임원·주요주주 소유보고, 공시 목록. 변동에는 장내 매매 외에 증여·상속 등도 포함될 수 있습니다.</p>
+    </div>
+  </div>
+</section>

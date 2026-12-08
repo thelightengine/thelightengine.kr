@@ -1,0 +1,50 @@
+---
+import { eok } from '../lib/data.js';
+const { a } = Astro.props;
+const { statement: st, quarters: qs, runway } = a.context;
+const vals = qs.map((q) => q.op).filter((v) => v != null);
+const max = Math.max(1, ...vals.map(Math.abs));
+const W = 640, H = 260, mid = H / 2, bw = W / Math.max(qs.length, 1);
+const hasNeg = vals.some((v) => v < 0);
+const zero = hasNeg ? mid : H - 24;
+const scale = (hasNeg ? mid - 24 : H - 48) / max;
+const loss = vals.filter((v) => v < 0).length;
+---
+<section class="section" aria-labelledby="fin-h" style="padding-top:0">
+  <div class="wrap split">
+    <div class="split__aside">
+      <h2 class="h2" id="fin-h">회사의<br /><strong>살림살이</strong></h2>
+      {st && (
+        <dl class="kv">
+          <div><dt>현금및현금성자산</dt><dd class="num">{eok(st.cash)}</dd><small>{st.period} 말{st.consolidated ? ', 연결' : ''}</small></div>
+          <div><dt>영업활동현금흐름</dt><dd class="num">{eok(st.ocf)}</dd><small>{st.period}까지 {st.months}개월 누적</small></div>
+          {st.debt_ratio != null && <div><dt>부채비율</dt><dd class="num">{st.debt_ratio.toLocaleString('ko-KR')}%</dd><small>부채총계 ÷ 자본총계</small></div>}
+        </dl>
+      )}
+    </div>
+    <div>
+      {qs.length > 0 && (
+        <figure class="chart">
+          <figcaption class="chart__cap">분기별 영업이익 <span>최근 {qs.length}개 분기 중 {loss}개 분기 적자</span></figcaption>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`분기별 영업이익: ${qs.map((q) => `${q.q} ${eok(q.op)}`).join(', ')}`} data-bars>
+            <line x1="0" x2={W} y1={zero} y2={zero} class="chart__axis" />
+            {qs.map((q, i) => {
+              const v = q.op ?? 0, h = Math.max(1.5, Math.abs(v) * scale), x = i * bw + bw * 0.22, w = bw * 0.56;
+              return (
+                <g>
+                  <rect x={x} y={v >= 0 ? zero - h : zero} width={w} height={h} class={v >= 0 ? 'bar-pos' : 'bar-neg'} data-bar style={`transform-origin:${x + w / 2}px ${zero}px`} />
+                  <text x={x + w / 2} y={H - 4} class="chart__tick">{q.q.replace(/^20(\d\d) /, "'$1 ")}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </figure>
+      )}
+      <div class="prose" style="margin-top:32px">
+        {runway?.months != null && <p>{st.period}까지 영업활동에서 한 달 평균 {eok(-runway.monthly_ocf)}이 빠져나갔습니다. 이 속도라면 {st.period} 말 현금 {eok(st.cash)}은 약 <b>{runway.months.toLocaleString('ko-KR')}개월치</b>입니다. 공개된 숫자로 계산한 값이며, 이번 증자로 들어올 돈은 넣지 않았습니다.</p>}
+        {runway && runway.months == null && <p>{st.period}까지 {st.months}개월 동안 영업활동에서 {eok(st.ocf)}이 들어왔습니다(영업활동현금흐름 기준).</p>}
+        <p class="note">출처: 금융감독원 OpenDART 재무제표{st?.rcept_no ? ` (접수번호 ${st.rcept_no})` : ''}. 4분기 값은 연간 값에서 1~3분기를 뺀 계산값입니다.</p>
+      </div>
+    </div>
+  </div>
+</section>

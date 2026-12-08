@@ -1,0 +1,16 @@
+// Every page for search engines: home, each article, the policy pages.
+import { articles } from '../lib/data.js';
+
+export function GET({ site }) {
+  const urls = [
+    ['/', articles[0]?.date],
+    ...articles.map((a) => [`/a/${a.id}/`, a.date]),
+    ['/legal/terms/'], ['/legal/privacy/'],
+  ];
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([p, d]) => `  <url><loc>${new URL(p, site)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`;
+  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+}
