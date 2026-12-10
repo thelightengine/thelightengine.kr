@@ -5,6 +5,34 @@ import { SITE } from '../lib/data.js';
 
 const { title, description, image } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 오늘의 공시`;
+// Tells search engines which "Light Engine" this is (other companies share the name).
+const home = new URL('/', Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${home}#org`,
+      name: SITE.name,
+      alternateName: ['더 라이트 엔진', 'thelightengine', 'the.lightengine'],
+      url: home,
+      description: '공개 자료(DART 공시, 공공데이터포털 시세)를 모아 한국 주식시장의 흐름을 정리해 보여 주는 데이터 사이트. 투자 권유가 아닙니다.',
+      knowsAbout: ['한국 주식시장', '코스피', '코스닥', '전자공시', 'DART'],
+      areaServed: 'KR',
+      sameAs: [SITE.instagram],
+      ...(SITE.contact && { email: SITE.contact }),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#site`,
+      name: SITE.name,
+      alternateName: '더 라이트 엔진',
+      url: home,
+      inLanguage: 'ko-KR',
+      publisher: { '@id': `${home}#org` },
+    },
+  ],
+};
 ---
 <!doctype html>
 <html lang="ko">
@@ -22,6 +50,8 @@ const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 오늘�
     <meta property="og:locale" content="ko_KR" />
     <meta name="theme-color" content="#f4f5f7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content={SITE.name} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
