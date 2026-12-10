@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LEARN } from '../../lib/learn.js';
+---
+<Base title="읽는 법" description="공시를 읽는 순서, 희석을 계산하는 방법, 이 사이트의 숫자를 만드는 방법을 실제 공시와 시장 기록으로 설명합니다.">
+  <header class="guide__head">
+    <div class="wrap">
+      <h1 class="display guide__title">읽는 법<strong>기초 안내</strong></h1>
+      <p class="lede">공시와 시장 숫자를 처음 보는 분을 위한 글입니다. 모든 예시는 실제 공시와 이 사이트의 시장 기록에서 가져왔고, 원문 링크를 함께 붙였습니다.</p>
+    </div>
+  </header>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <ul class="guide-list">
+        {LEARN.map((g) => (
+          <li><a href={`/learn/${g.slug}/`}><b>{g.name}</b><span>{g.short}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

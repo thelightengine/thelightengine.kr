@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LEARN } from '../../lib/learn.js';
+import { SITE } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return LEARN.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props;
+const others = LEARN.filter((x) => x.slug !== g.slug);
+---
+<Base title={g.name} description={`${g.short} 실제 공시와 시장 기록을 예로 듭니다.`}>
+  <article>
+    <header class="guide__head">
+      <div class="wrap">
+        <p class="meta"><a href="/learn/">읽는 법</a></p>
+        <h1 class="display guide__title">{g.title[0]}<strong>{g.title[1]}</strong></h1>
+        <p class="lede">{g.intro}</p>
+      </div>
+    </header>
+
+    {g.sections.map((s, i) => (
+      <section class="section guide__sec">
+        <div class="wrap split">
+          <div class="split__aside"><h2 class="h2 guide__h"><span class="num">{i + 1}</span>{s.h}</h2></div>
+          <div class="prose">
+            {s.body.map((p) => <p set:html={p} />)}
+            {s.table && (
+              <table class="facts learn__table">
+                <caption>{s.table.caption}</caption>
+                <tbody>
+                  {s.table.rows.map(([k, v, note]) => (
+                    <tr><th scope="row" set:html={k} /><td>{v}{note && <small>{note}</small>}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="navy section" aria-labelledby="check-h">
+      <div class="wrap split">
+        <div class="split__aside">
+          <h2 class="h2" id="check-h">한눈에<br /><strong>정리하면</strong></h2>
+        </div>
+        <ol class="checklist">
+          {g.check.map((c) => <li>{c}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split">
+        <div class="split__aside"><h2 class="h2">출처와<br /><strong>원문</strong></h2></div>
+        <div>
+          <table class="facts">
+            <tbody>
+              {g.sources.map(([k, v, url]) => (
+                <tr><th scope="row">{k}</th><td>{url ? <a href={url} rel="noopener">{v}</a> : v}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="note" style="margin-top:28px">이 글의 숫자는 공시와 공개 자료로 계산한 것이며, 정정 공시가 나오면 바뀔 수 있습니다. {SITE.notice}</p>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <section class="section" aria-labelledby="more-h" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="h2" id="more-h">다른<br /><strong>읽는 법</strong></h2>
+      <ul class="guide-list">
+        {others.map((o) => (
+          <li><a href={`/learn/${o.slug}/`}><b>{o.name}</b><span>{o.short}</span></a></li>
+        ))}
+        <li><a href="/guide/"><b>공시 유형 안내</b><span>유상증자, 전환사채, 최대주주 변경 등 큰 공시를 유형별로 설명합니다.</span></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>

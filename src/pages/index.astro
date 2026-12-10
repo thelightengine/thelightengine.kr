@@ -43,13 +43,6 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
     </section>
   )}
 
- {market && <Market r={market} />}
- {market && (
-   <div class="wrap" style="margin-top:-48px;margin-bottom:24px">
-     <a class="btn" href="/archive/">지난 기록 달력 <Fragment set:html={arrow} /></a>
-   </div>
- )}
-
   <section class="section" id="latest" aria-labelledby="latest-h">
     <div class="wrap">
       <h2 class="h2" id="latest-h" style="margin-bottom:clamp(40px,5vw,64px)">최근<br /><strong>정리한 공시</strong></h2>
@@ -76,6 +69,14 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
       </ol>
     </div>
   </section>
+
+ {market && <Market r={market} />}
+ {market && (
+   <div class="wrap" style="margin-top:-48px;margin-bottom:24px">
+     <a class="btn" href="/archive/">지난 기록 달력 <Fragment set:html={arrow} /></a>
+   </div>
+ )}
+
 
   {counts.length > 0 && (
     <section class="navy stats" aria-labelledby="counts-h">

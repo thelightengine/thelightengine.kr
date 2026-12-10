@@ -1,6 +1,7 @@
 // Every page for search engines: home, each article, the archive (days with an article), the policy pages.
 import { articles, archiveDays, dayIndexed } from '../lib/data.js';
 import { GUIDES } from '../lib/guides.js';
+import { LEARN } from '../lib/learn.js';
 
 export function GET({ site }) {
   const urls = [
@@ -9,6 +10,7 @@ export function GET({ site }) {
     ['/archive/', archiveDays.at(-1)?.date],
     ...archiveDays.filter(dayIndexed).map((d) => [`/d/${d.date}/`, d.date]),
     ['/about/'], ['/guide/'], ...GUIDES.map((g) => [`/guide/${g.slug}/`]),
+    ['/learn/'], ...LEARN.map((g) => [`/learn/${g.slug}/`]),
     ['/legal/terms/'], ['/legal/privacy/'],
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>

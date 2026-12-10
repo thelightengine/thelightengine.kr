@@ -108,6 +108,10 @@ html { scrollbar-color: var(--ink-3) var(--paper); }
 .source-link svg { width: 14px; height: 14px; transition: transform 0.35s var(--ease); }
 .source-link:hover svg { transform: translateX(3px); }
 .hero__figure { margin: clamp(40px, 6vw, 80px) 0 0; }
+/* The caption sits on the photo's lower edge, so the photo meets the navy band below with no light strip between. */
+.hero__figure { position: relative; }
+.hero__figure .caption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; padding: 0 var(--gutter) 14px;
+  color: rgba(255, 255, 255, 0.82); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; }
 .grow {
   --inset: clamp(20px, 5vw, 64px);
   clip-path: inset(0 var(--inset) round 6px);
@@ -547,3 +551,9 @@ a.filed__type:hover { color: var(--amber-ink); }
 .cor__bar i.is-down { right: 50%; }
 .cor__text { margin-left: 10px; font-size: 13px; color: var(--ink-3); }
 @media (max-width: 760px) { .cor__text { display: none; } .cor__bar { width: 72px; } .cor__table { font-size: 14px; } }
+
+/* Explainers (/learn/): worked-example tables inside the prose column */
+.learn__table { margin: 8px 0 32px; }
+.learn__table th { width: 38%; }
+.learn__table th a { color: var(--ink); }
+@media (max-width: 640px) { .learn__table th { width: 40%; font-size: 14px; } }
