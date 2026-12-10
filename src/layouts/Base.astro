@@ -4,7 +4,7 @@ import '../styles/global.css';
 import { SITE } from '../lib/data.js';
 
 const { title, description, image, noindex = false } = Astro.props;
-const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 오늘의 공시`;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 한국 시장의 하루`;
 // Tells search engines which "Light Engine" this is (other companies share the name).
 const home = new URL('/', Astro.site).href;
 const schema = {

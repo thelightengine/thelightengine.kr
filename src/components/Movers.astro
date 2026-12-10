@@ -1,0 +1,122 @@
+---
+// What stood out in a close (kdata/movers.py): the stocks that counted most toward each market, the large moves and
+// the sectors they bunched in, unusual trading value, 1-year highs and lows. Beside each stock, the filings and the
+// headlines that came out around it: side by side, never as a cause. Rules only; nothing here judges a stock.
+import { longDate, dotDate, won, kstTime } from '../lib/data.js';
+const { mv, id = 'movers' } = Astro.props;
+const NEWS_SINCE = '2026-12-09';                       // headlines were collected from this day on
+const S = mv.stocks;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%`;
+const pp = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%p`;
+const c = mv.counts ?? { up: 0, down: 0, limit_up: 0, limit_down: 0 };
+const newsKnown = mv.date >= NEWS_SINCE;
+const big = [...mv.up.map((k) => ['up', k]), ...mv.down.map((k) => ['down', k])];
+const g0 = mv.groups?.[0];
+const lead = [
+  c.up || c.down ? `15% 넘게 오른 종목은 ${c.up}개${c.limit_up ? `(상한가 ${c.limit_up}개)` : ''}, 내린 종목은 ${c.down}개${c.limit_down ? `(하한가 ${c.limit_down}개)` : ''}였습니다.` : '15% 넘게 움직인 종목은 없었습니다.',
+  g0 ? `그중 ${g0.n}개가 ${g0.sector} 종목입니다.` : '',
+].join(' ');
+---
+<section class="section movers" id={id} aria-labelledby={`${id}-h`}>
+  <div class="wrap">
+    <div class="split">
+      <div class="split__aside">
+        <h2 class="h2" id={`${id}-h`}>{longDate(mv.date)} 장 마감<br /><strong>눈에 띈 움직임</strong></h2>
+        <p class="lede" style="font-size:1.05rem">{lead}</p>
+      </div>
+      <div class="mv-index">
+        {mv.index.map((m) => (
+          <div class="mv-index__item">
+            <p class="mk__name">{m.label} {pct(m.change_pct)} 가운데</p>
+            <table class="mv-table">
+              <thead><tr><th scope="col">종목</th><th scope="col" class="r">등락률</th><th scope="col" class="r">지수에 준 크기</th></tr></thead>
+              <tbody>
+                {m.top.map((t) => (
+                  <tr><th scope="row">{S[t.code].name}</th><td class="r num">{pct(S[t.code].change_pct)}</td><td class="r num">{pp(t.contrib)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        <p class="note">지수에 준 크기: 전 거래일 시가총액 비중 × 그날 등락률. 시장 전체의 등락률은 모든 종목의 이 값을 더한 것입니다.</p>
+      </div>
+    </div>
+
+    {mv.groups?.length > 0 && (
+      <div class="mv-block">
+        <h3 class="sectors__h">한 업종에 몰린 움직임</h3>
+        <ul class="mv-groups">
+          {mv.groups.map((g) => (
+            <li>
+              <p class="mv-groups__head"><b>{g.sector}</b> {g.n}개 종목이 15% 넘게 {g.dir === 'up' ? '올랐습니다' : '내렸습니다'}</p>
+              <p class="mv-chips">{g.stocks.map((s) => <span>{s.name} <i class="num">{pct(s.change_pct)}</i></span>)}{g.n > g.stocks.length && <span class="mv-chips__more">외 {g.n - g.stocks.length}개</span>}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {big.length > 0 && (
+      <div class="mv-block">
+        <h3 class="sectors__h">크게 움직인 종목과 그 앞뒤로 나온 공시·보도</h3>
+        <p class="note" style="margin:-8px 0 24px">거래대금 30억 원 이상, 15% 넘게 움직인 보통주입니다(방향별 최대 8개). 공시는 전 거래일부터 이 날까지, 보도는 전 거래일 저녁 6시부터 다음 날 아침 9시까지 회사 이름이 제목에 들어간 것입니다. 같은 때 나왔다는 것이 움직임의 원인이라는 뜻은 아닙니다.</p>
+        <ol class="movers__list">
+          {big.map(([dir, k]) => {
+            const s = S[k];
+            return (
+              <li class="mover">
+                <div class="mover__head">
+                  <p class="mover__name"><b>{s.name}</b><span>{[s.market === 'KOSPI' ? '코스피' : '코스닥', k, s.sector !== '기타' && s.sector].filter(Boolean).join(' · ')}</span></p>
+                  <p class="mover__move num"><span><i class={dir === 'up' ? 'is-up' : 'is-down'} aria-hidden="true"></i>{pct(s.change_pct)}</span>{s.limit && <small>{dir === 'up' ? '상한가' : '하한가'}</small>}</p>
+                  <p class="mover__meta">거래대금 약 {won(s.amount)}</p>
+                </div>
+                <div class="mover__ev">
+                  {s.filings.length > 0 && (
+                    <ul class="mover__filings" aria-label={`${s.name} 공시`}>
+                      {s.filings.map((f) => <li><a href={f.url} rel="noopener"><span class="news__meta"><b>공시</b> {dotDate(f.date)}</span>{f.title}</a>{f.meaning && <small>{f.meaning}</small>}</li>)}
+                    </ul>
+                  )}
+                  {s.news.length > 0 && (
+                    <ul class="mover__news" aria-label={`${s.name} 보도`}>
+                      {s.news.map((n) => <li><a href={n.url} rel="noopener nofollow"><span class="news__meta"><b>{n.outlet}</b> <time datetime={n.at}>{kstTime(n.at)}</time></span>{n.title}</a></li>)}
+                    </ul>
+                  )}
+                  {s.filings.length === 0 && s.news.length === 0 && (
+                    <p class="mover__none">{newsKnown ? '이 기간에 낸 공시도, 이름이 제목에 들어간 보도도 찾지 못했습니다.' : '이 기간에 낸 공시가 없습니다. 보도는 2026년 12월 9일부터 모았습니다.'}</p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    )}
+
+    {mv.volume.length > 0 && (
+      <div class="mv-block">
+        <h3 class="sectors__h">거래대금이 평소보다 크게 늘어난 종목</h3>
+        <table class="mv-table mv-table--wide">
+          <thead><tr><th scope="col">종목</th><th scope="col" class="r">등락률</th><th scope="col" class="r">거래대금</th><th scope="col" class="r">최근 {mv.rules.volume_days}거래일 평균의</th></tr></thead>
+          <tbody>
+            {mv.volume.map((v) => (
+              <tr><th scope="row">{S[v.code].name}</th><td class="r num">{pct(S[v.code].change_pct)}</td><td class="r num">약 {won(S[v.code].amount)}</td><td class="r num">{v.ratio.toLocaleString('ko-KR')}배</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="note">거래대금 100억 원 이상이면서 최근 {mv.rules.volume_days}거래일 평균의 {mv.rules.volume_x}배가 넘은 보통주입니다.</p>
+      </div>
+    )}
+
+    {(mv.high.length > 0 || mv.low.length > 0) && (
+      <div class="mv-block">
+        <h3 class="sectors__h">1년 중 가장 높은·낮은 종가</h3>
+        {mv.high.length > 0 && <p class="mv-chips"><b class="mv-chips__label">1년 최고</b>{mv.high.map((k) => <span>{S[k].name} <i class="num">{pct(S[k].change_pct)}</i></span>)}</p>}
+        {mv.low.length > 0 && <p class="mv-chips"><b class="mv-chips__label">1년 최저</b>{mv.low.map((k) => <span>{S[k].name} <i class="num">{pct(S[k].change_pct)}</i></span>)}</p>}
+        <p class="note">시가총액 상위 {mv.rules.top_n}개 회사 가운데, 그날 종가가 직전 {mv.rules.year_days}거래일의 모든 종가보다 높거나 낮았던 곳입니다. 그 사이 주식 수가 크게 바뀐 회사(액면분할 등)는 뺐습니다.</p>
+      </div>
+    )}
+
+    <p class="note" style="margin-top:clamp(40px,5vw,64px)">출처: 금융위원회 주식시세정보(공공데이터포털), 금융감독원 DART, 각 언론사 RSS(제목과 링크만). 숫자를 고른 기준은 <a href="/learn/numbers/">숫자는 어떻게 계산하나</a>에 있습니다. 투자 권유가 아닙니다.</p>
+  </div>
+</section>

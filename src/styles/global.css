@@ -557,3 +557,45 @@ a.filed__type:hover { color: var(--amber-ink); }
 .learn__table th { width: 38%; }
 .learn__table th a { color: var(--ink); }
 @media (max-width: 640px) { .learn__table th { width: 40%; font-size: 14px; } }
+
+/* What stood out in a close (Movers.astro): index weight, sector groups, large moves with their filings and headlines */
+.movers { border-top: 1px solid var(--rule); }
+.mv-index { display: grid; gap: clamp(28px, 4vw, 44px); }
+.mv-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; border-top: 1px solid var(--ink); margin-top: 8px; }
+.mv-table th, .mv-table td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }
+.mv-table thead th { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.mv-table tbody th { font-weight: 600; }
+.mv-table thead th.r { width: 30%; }
+.mv-table .r { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 12px; }
+.mv-table--wide { max-width: 52em; }
+.mv-block { margin-top: clamp(56px, 7vw, 96px); }
+.mv-groups { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.mv-groups li { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.mv-groups__head { margin: 0 0 10px; font-size: clamp(1.05rem, 1.8vw, 1.2rem); }
+.mv-groups__head b { font-weight: 700; margin-right: 4px; }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; align-items: baseline; }
+.mv-chips span { font-size: 14px; padding: 5px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-2); }
+.mv-chips i { font-style: normal; color: var(--ink); font-weight: 600; margin-left: 2px; }
+.mv-chips__more { border-style: dashed !important; color: var(--ink-3) !important; }
+.mv-chips__label { font-size: 13px; color: var(--ink-3); font-weight: 600; margin-right: 6px; min-width: 4.5em; }
+.movers__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.mover { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: clamp(16px, 3vw, 48px); padding: 16px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.mover__head { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: baseline; }
+.mover__name { margin: 0; }
+.mover__name b { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.mover__name span { font-size: 13px; color: var(--ink-3); }
+.mover__move { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: clamp(1.2rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -0.02em; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.mover__move span { display: flex; align-items: center; gap: 8px; }
+.mover__move i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mover__move small { font-size: 11px; font-weight: 600; padding: 3px 8px; border: 1px solid var(--ink); border-radius: 999px; letter-spacing: 0; }
+.mover__meta { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
+.mover__ev ul { list-style: none; margin: 0; padding: 0; }
+.mover__ev li { padding: 6px 0 6px 14px; border-left: 2px solid var(--rule); }
+.mover__ev li + li { margin-top: 2px; }
+.mover__filings li { border-left-color: var(--ink); }
+.mover__filings + .mover__news { margin-top: 10px; }
+.mover__ev a { text-decoration: none; color: var(--ink); line-height: 1.5; font-size: 15px; display: block; }
+.mover__ev a:hover { color: var(--amber-ink); }
+.mover__ev small { display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.mover__none { margin: 2px 0 0; font-size: 14px; color: var(--ink-3); }
+@media (max-width: 760px) { .mover { grid-template-columns: 1fr; gap: 12px; } .mv-table { font-size: 14px; } }

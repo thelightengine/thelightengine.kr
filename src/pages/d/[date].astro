@@ -3,6 +3,7 @@
 // Built from what the nightly job stored for the day (kdata/archive.py); nothing here is recalculated.
 import Base from '../../layouts/Base.astro';
 import Market from '../../components/Market.astro';
+import Movers from '../../components/Movers.astro';
 import { archiveDays, dayIndexed, fullDate, dotDate, kstTime, SITE } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -20,6 +21,7 @@ const pct = (v) => (v == null ? '–' : `${sign(v)}${Math.abs(v).toFixed(2)}%`);
 const summary = [
   k && `코스피 ${pct(k.change_pct)}, 코스닥 ${pct(q?.change_pct)}`,
   d.filings && `공시 ${d.filings.total.toLocaleString('ko-KR')}건`,
+  d.movers?.counts && `15% 넘게 오른 종목 ${d.movers.counts.up}개, 내린 종목 ${d.movers.counts.down}개`,
   d.articles.length && `정리한 공시 ${d.articles.length}건`,
 ].filter(Boolean).join(' · ');
 const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
@@ -37,6 +39,8 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
       </nav>
     </div>
   </header>
+
+  {d.movers && <Movers mv={d.movers} />}
 
   {d.articles.length > 0 && (
     <section class="section day__articles" aria-labelledby="day-articles-h">

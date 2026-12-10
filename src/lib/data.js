@@ -42,7 +42,7 @@ export const feed = live?.feed ?? savedFeed;
 export const archiveDays = months.flatMap((m) => m?.days ?? []).sort((a, b) => a.date.localeCompare(b.date));
 export const archiveDay = new Map(archiveDays.map((d) => [d.date, d]));
 // A day page is listed for search engines only when it carries an article (numbers-only days stay unlisted).
-export const dayIndexed = (d) => d.articles.length > 0;
+export const dayIndexed = (d) => d.articles.length > 0 || Boolean(d.movers);
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 export const weekday = (d) => WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()];
