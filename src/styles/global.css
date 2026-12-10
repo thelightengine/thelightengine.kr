@@ -514,3 +514,12 @@ a.filed__type:hover { color: var(--amber-ink); }
 .archive__search { padding: clamp(40px, 5vw, 64px) 0 0; }
 .archive__cal { padding-top: clamp(32px, 4vw, 56px); }
 .archive__cal .cal:first-of-type { margin-top: 24px; }
+
+/* Related coverage (article) and Bank of Korea releases (day): headline, outlet, time and an outbound link */
+.news__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.news__list a { display: block; padding: 18px 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: padding 0.5s var(--ease); }
+.news__list a:hover { padding-left: 12px; }
+.news__list a:hover .news__title { color: var(--amber-ink); }
+.news__meta { display: block; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.news__meta b { color: var(--ink-2); font-weight: 600; margin-right: 6px; }
+.news__title { font-size: clamp(1.02rem, 1.6vw, 1.15rem); line-height: 1.5; transition: color 0.5s var(--ease); }

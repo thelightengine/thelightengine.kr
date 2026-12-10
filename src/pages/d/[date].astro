@@ -3,7 +3,7 @@
 // Built from what the nightly job stored for the day (kdata/archive.py); nothing here is recalculated.
 import Base from '../../layouts/Base.astro';
 import Market from '../../components/Market.astro';
-import { archiveDays, dayIndexed, fullDate, dotDate, SITE } from '../../lib/data.js';
+import { archiveDays, dayIndexed, fullDate, dotDate, kstTime, SITE } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return archiveDays.map((d, i) => ({
@@ -58,6 +58,27 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
   )}
 
   {d.market || d.filings ? <Market r={d} /> : null}
+
+  {d.bok?.length > 0 && (
+    <section class="section news" aria-labelledby="bok-h" style="padding-top:0">
+      <div class="wrap split">
+        <div class="split__aside">
+          <h2 class="h2" id="bok-h">한국은행<br /><strong>발표</strong></h2>
+          <p class="note">이 날 한국은행이 낸 보도자료입니다. 제목을 누르면 한국은행 홈페이지에서 열립니다.</p>
+        </div>
+        <ol class="news__list">
+          {d.bok.map((n) => (
+            <li>
+              <a href={n.url} rel="noopener">
+                <span class="news__meta"><b>한국은행</b> <time datetime={n.at}>{kstTime(n.at)}</time></span>
+                <span class="news__title">{n.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
 
   {!d.market && (
     <section class="section" style="padding-top:0">

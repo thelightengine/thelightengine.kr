@@ -6,7 +6,7 @@ import Insiders from '../../components/Insiders.astro';
 import Reaction from '../../components/Reaction.astro';
 import Valuation from '../../components/Valuation.astro';
 import Ad from '../../components/Ad.astro';
-import { articles, archiveDay, ART, SITE, fmt, won, wonParts, dotDate, longDate, josa } from '../../lib/data.js';
+import { articles, archiveDay, ART, SITE, fmt, won, wonParts, dotDate, longDate, josa, kstTime } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return articles.map((a) => ({ params: { id: a.id }, props: { a } }));
@@ -158,6 +158,27 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
         </table>
       </div>
     </section>
+
+    {a.related?.length > 0 && (
+      <section class="section news" aria-labelledby="news-h" style="padding-top:0">
+        <div class="wrap split">
+          <div class="split__aside">
+            <h2 class="h2" id="news-h">관련<br /><strong>보도</strong></h2>
+            <p class="note">공시 앞뒤로 {josa(c.name, '을', '를')} 다룬 언론 보도의 제목과 링크입니다. 언론사 보도를 모은 것으로 The Light Engine의 의견이 아닙니다.</p>
+          </div>
+          <ol class="news__list">
+            {a.related.map((n) => (
+              <li>
+                <a href={n.url} rel="noopener nofollow">
+                  <span class="news__meta"><b>{n.outlet}</b> <time datetime={n.at}>{kstTime(n.at)}</time></span>
+                  <span class="news__title">{n.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
 
     <section class="navy source" aria-labelledby="src-h">
       <div class="wrap">

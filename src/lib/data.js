@@ -58,7 +58,7 @@ export const SITE = {
   // Contact address on the site's own domain. Set once Cloudflare Email Routing is live; until then pages point to Instagram DM.
   contact: 'contact@thelightengine.kr',
   // Effective date of the policy pages. Update when either page changes.
-  policyDate: { iso: '2026-12-08', label: '2026년 12월 8일' },
+  policyDate: { iso: '2026-12-10', label: '2026년 12월 10일' },
   // AdSense, filled in after approval. Until then no ad code loads (AD_PREVIEW=1 at build shows placeholders).
   adsense: {
     client: null, // e.g. 'ca-pub-…'
@@ -90,6 +90,11 @@ const trim = (x) => (x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).toStrin
 const dec = (x) => (x >= 100 || Math.round(x * 10) % 10 === 0 ? 0 : 1);
 
 export const dotDate = (d) => d.replaceAll('-', '.');
+// A UTC ISO time shown in Korean time: '2026-12-09T05:39:05Z' → '12.09 14:39'.
+export const kstTime = (iso) => {
+  const t = new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
+  return `${t.slice(5, 7)}.${t.slice(8, 10)} ${t.slice(11, 16)}`;
+};
 export const longDate = (d) => {
   const [, m, day] = d.split('-').map(Number);
   return `${m}월 ${day}일`;
