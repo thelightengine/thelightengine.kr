@@ -1,0 +1,131 @@
+---
+// The archive: a calendar of every trading day since the site opened, newest month first, and a search over
+// every article and large filing event. Each day links to its page (/d/<date>/). Weekdays only: the market is
+// closed at weekends; a weekday without a record (a holiday) shows as an empty date.
+import Base from '../../layouts/Base.astro';
+import { archiveDays, archiveDay, articles, SITE } from '../../lib/data.js';
+
+const pad = (n) => String(n).padStart(2, '0');
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => (v == null ? null : `${sign(v)}${Math.abs(v).toFixed(2)}`);
+
+// Months from the first archived day to the newest, newest first.
+const first = archiveDays[0]?.date;
+const last = archiveDays.at(-1)?.date;
+const months = [];
+if (first) {
+  let [y, m] = first.split('-').map(Number);
+  const [ly, lm] = last.split('-').map(Number);
+  while (y < ly || (y === ly && m <= lm)) {
+    months.unshift({ y, m });
+    m === 12 ? ((y += 1), (m = 1)) : (m += 1);
+  }
+}
+// Mon–Fri grid for a month: leading blanks so the 1st sits under its weekday.
+function grid({ y, m }) {
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells = [];
+  for (let day = 1; day <= days; day++) {
+    const wd = new Date(Date.UTC(y, m - 1, day)).getUTCDay();
+    if (wd === 0 || wd === 6) continue;
+    if (!cells.length) for (let i = 1; i < wd; i++) cells.push(null);
+    const date = `${y}-${pad(m)}-${pad(day)}`;
+    cells.push({ day, date, rec: archiveDay.get(date) });
+  }
+  return cells;
+}
+const totalArticles = articles.length;
+---
+<Base title="지난 기록" description="The Light Engine이 정리한 지난 기록: 거래일마다 코스피·코스닥 등락, 공시 건수, 정리한 공시를 달력으로 모았습니다. 회사 이름이나 종목코드로 찾을 수 있습니다.">
+  <header class="guide__head">
+    <div class="wrap">
+      <h1 class="display guide__title">지난<strong>기록</strong></h1>
+      <p class="lede">거래일마다 시장 등락과 공시를 남겨 둡니다. 날짜를 누르면 그날의 기록이 열립니다. 지금까지 {archiveDays.length}거래일, 정리한 공시 {totalArticles}건.</p>
+    </div>
+  </header>
+
+  <section class="section archive__search" aria-labelledby="search-h">
+    <div class="wrap">
+      <h2 class="sectors__h" id="search-h">찾기</h2>
+      <div class="search">
+        <input class="search__input" type="search" id="q" placeholder="회사 이름, 종목코드, 공시 종류 (예: 유상증자)" autocomplete="off"
+               aria-describedby="search-note" aria-controls="results" />
+        <p class="note" id="search-note">정리한 공시와 그날의 큰 공시에서 찾습니다.</p>
+        <p class="search__status" id="status" role="status" aria-live="polite"></p>
+        <ol class="rows search__results" id="results"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section archive__cal" aria-label="달력">
+    <div class="wrap">
+      <p class="cal__key note"><span><i class="cal__mark is-up"></i>코스피 오른 날</span><span><i class="cal__mark is-down"></i>코스피 내린 날</span><span>숫자는 코스피·코스닥 등락률(%, 시가총액 가중 평균)</span></p>
+      {months.map((mo) => (
+        <div class="cal">
+          <h2 class="cal__h">{mo.y}년 <strong>{mo.m}월</strong></h2>
+          <ol class="cal__grid">
+            {['월', '화', '수', '목', '금'].map((w) => <li class="cal__wd" aria-hidden="true">{w}</li>)}
+            {grid(mo).map((c) => {
+              if (!c) return <li class="cal__cell is-blank" aria-hidden="true"></li>;
+              if (!c.rec) return <li class="cal__cell is-empty"><span class="cal__day">{c.day}</span></li>;
+              const mk = c.rec.market?.markets ?? {};
+              const k = mk.KOSPI?.change_pct;
+              const q = mk.KOSDAQ?.change_pct;
+              const label = [`${mo.m}월 ${c.day}일`, k != null && `코스피 ${pct(k)}%`, q != null && `코스닥 ${pct(q)}%`,
+                c.rec.articles.length && `정리한 공시 ${c.rec.articles.length}건`].filter(Boolean).join(', ');
+              return (
+                <li class="cal__cell">
+                  <a href={`/d/${c.date}/`} aria-label={label}>
+                    <span class="cal__day">{c.day}{k != null && <i class={`cal__mark ${k < 0 ? 'is-down' : 'is-up'}`}></i>}</span>
+                    {k != null ? (
+                      <span class="cal__moves num" aria-hidden="true"><span>{pct(k)}</span><span class="cal__kq">{pct(q)}</span></span>
+                    ) : (
+                      <span class="cal__moves cal__wait" aria-hidden="true">종가 대기</span>
+                    )}
+                    {c.rec.articles.length > 0 && <span class="cal__n" aria-hidden="true">정리 {c.rec.articles.length}</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+      <p class="note" style="margin-top:32px">
+        출처: 금융위원회 주식시세정보(공공데이터포털), 금융감독원 OpenDART. 종가는 다음 거래일 오후에 공개되어 하루 늦게 반영됩니다.{' '}
+        {SITE.notice}
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Search: fetch the index once, on first use; match every word against company, code, type, title and date.
+  const input = document.getElementById('q');
+  const list = document.getElementById('results');
+  const status = document.getElementById('status');
+  let rows = null;
+  let loading = null;
+  const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, '');
+  const load = () => (loading ??= fetch('/search.json').then((r) => r.json()).then((j) => {
+    rows = j.rows.map((r) => ({ ...r, key: norm([r.c, r.s, r.k, r.h, r.d, r.d.replaceAll('-', '.')].join(' ')) }));
+  }).catch(() => { status.textContent = '검색 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; loading = null; }));
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  async function run() {
+    const words = input.value.trim().split(/\s+/).map(norm).filter(Boolean);
+    if (!words.length) { list.innerHTML = ''; status.textContent = ''; return; }
+    await load();
+    if (!rows) return;
+    const hits = rows.filter((r) => words.every((w) => r.key.includes(w)));
+    const shown = hits.slice(0, 40);
+    status.textContent = hits.length
+      ? `${hits.length}건${hits.length > shown.length ? `, 최근 ${shown.length}건만 표시` : ''}`
+      : '찾는 기록이 없습니다. 회사 이름이나 종목코드로 다시 찾아보세요.';
+    list.innerHTML = shown.map((r) => `<li class="row"><a href="${esc(r.u)}"><time datetime="${esc(r.d)}">${esc(r.d.replaceAll('-', '.'))}</time>` +
+      `<span class="row__title"><b>${esc(r.c)}</b> ${esc(r.h)}</span><span class="row__pct">${r.t === 'a' ? '정리한 공시' : esc(r.k)}</span></a></li>`).join('');
+  }
+  let timer;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+  input.addEventListener('focus', load, { once: true });
+  const pre = new URLSearchParams(location.search).get('q');
+  if (pre) { input.value = pre; run(); }
+</script>

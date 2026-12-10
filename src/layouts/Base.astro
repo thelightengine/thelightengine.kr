@@ -3,7 +3,7 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../styles/global.css';
 import { SITE } from '../lib/data.js';
 
-const { title, description, image } = Astro.props;
+const { title, description, image, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 오늘의 공시`;
 // Tells search engines which "Light Engine" this is (other companies share the name).
 const home = new URL('/', Astro.site).href;
@@ -41,6 +41,7 @@ const schema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -61,6 +62,7 @@ const schema = {
         <nav aria-label="사이트">
           <a href="/#latest">최근 공시</a>
           <a href="/guide/">공시 유형</a>
+          <a href="/archive/">지난 기록</a>
           <a href={SITE.instagram} rel="noopener">인스타그램</a>
         </nav>
       </div>

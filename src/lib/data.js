@@ -15,11 +15,41 @@ async function api(path) {
 const saved = Object.values(import.meta.glob('../data/articles/*.json', { eager: true })).map((m) => m.default ?? m);
 const savedFeed = Object.values(import.meta.glob('../data/feed.json', { eager: true })).map((m) => m.default ?? m)[0] ?? [];
 const live = await api('/v1/articles');
+
+// The archive (kdata/archive.py): every trading day since the site opened, a month per file, with every article.
+// Pages, once out, keep their address, so a build that cannot read the archive stops instead of dropping pages
+// (Cloudflare then keeps the last good deploy). ARCHIVE_OPTIONAL=1 builds without it, for local work offline.
+const archiveIndex = await api('/v1/archive/index');
+if (!archiveIndex && !process.env.ARCHIVE_OPTIONAL) {
+  throw new Error(`archive not reachable at ${API}/v1/archive/index (set ARCHIVE_OPTIONAL=1 to build without it)`);
+}
+const months = archiveIndex
+  ? await Promise.all(archiveIndex.months.map(async (m) => {
+      const doc = await api(`/v1/archive/${m}`);
+      if (!doc && !process.env.ARCHIVE_OPTIONAL) throw new Error(`archive month ${m} not reachable`);
+      return doc;
+    }))
+  : [];
+
 const byId = new Map(saved.map((a) => [a.id, a]));
+for (const m of months) for (const a of m?.articles ?? []) byId.set(a.id, a);
 for (const a of live?.articles ?? []) byId.set(a.id, a);   // the nightly version wins
 export const articles = [...byId.values()]
   .sort((a, b) => (a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date)));
 export const feed = live?.feed ?? savedFeed;
+
+// Archive days, oldest first: { date, market, filings, articles: [{ id, company, headline, … }] }.
+export const archiveDays = months.flatMap((m) => m?.days ?? []).sort((a, b) => a.date.localeCompare(b.date));
+export const archiveDay = new Map(archiveDays.map((d) => [d.date, d]));
+// A day page is listed for search engines only when it carries an article (numbers-only days stay unlisted).
+export const dayIndexed = (d) => d.articles.length > 0;
+
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+export const weekday = (d) => WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()];
+export const fullDate = (d) => {
+  const [y, m, day] = d.split('-').map(Number);
+  return `${y}년 ${m}월 ${day}일 (${weekday(d)})`;
+};
 
 export const SITE = {
   name: 'The Light Engine',

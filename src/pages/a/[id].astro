@@ -6,7 +6,7 @@ import Insiders from '../../components/Insiders.astro';
 import Reaction from '../../components/Reaction.astro';
 import Valuation from '../../components/Valuation.astro';
 import Ad from '../../components/Ad.astro';
-import { articles, ART, SITE, fmt, won, wonParts, dotDate, longDate, josa } from '../../lib/data.js';
+import { articles, archiveDay, ART, SITE, fmt, won, wonParts, dotDate, longDate, josa } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return articles.map((a) => ({ params: { id: a.id }, props: { a } }));
@@ -44,7 +44,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
           <span>{c.market} {c.stock_code}</span>
           <span>{a.kind_label}</span>
         </p>
-        <p class="meta"><span class="num">접수번호 {a.source.rcept_no}</span></p>
+        <p class="meta"><span class="num">접수번호 {a.source.rcept_no}</span>{archiveDay.has(a.date) && <a href={`/d/${a.date}/`}>이 날의 시장 기록</a>}</p>
         <a class="source-link" href={a.source.url} rel="noopener">DART 원문 보기 <Fragment set:html={arrow} /></a>
       </div>
       <figure class="hero__figure">

@@ -1,0 +1,76 @@
+---
+// One trading day from the archive: that day's close, its filings and the articles written about them.
+// Built from what the nightly job stored for the day (kdata/archive.py); nothing here is recalculated.
+import Base from '../../layouts/Base.astro';
+import Market from '../../components/Market.astro';
+import { archiveDays, dayIndexed, fullDate, dotDate, SITE } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return archiveDays.map((d, i) => ({
+    params: { date: d.date },
+    props: { d, prev: archiveDays[i - 1]?.date, next: archiveDays[i + 1]?.date },
+  }));
+}
+
+const { d, prev, next } = Astro.props;
+const k = d.market?.markets?.KOSPI;
+const q = d.market?.markets?.KOSDAQ;
+const sign = (v) => (v == null ? '' : v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => (v == null ? '–' : `${sign(v)}${Math.abs(v).toFixed(2)}%`);
+const summary = [
+  k && `코스피 ${pct(k.change_pct)}, 코스닥 ${pct(q?.change_pct)}`,
+  d.filings && `공시 ${d.filings.total.toLocaleString('ko-KR')}건`,
+  d.articles.length && `정리한 공시 ${d.articles.length}건`,
+].filter(Boolean).join(' · ');
+const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
+---
+<Base title={`${fullDate(d.date)} 시장 기록`} description={`${fullDate(d.date)} 한국 주식시장 기록. ${summary}. 공개 자료를 모아 정리했습니다.`}
+      noindex={!dayIndexed(d)}>
+  <header class="guide__head">
+    <div class="wrap">
+      <p class="meta"><a href="/archive/">지난 기록</a><span>{d.date.slice(0, 4)}년 {Number(d.date.slice(5, 7))}월</span></p>
+      <h1 class="display guide__title">{fullDate(d.date)}<strong>시장 기록</strong></h1>
+      {summary && <p class="lede">{summary}</p>}
+      <nav class="day__nav" aria-label="다른 날">
+        {prev ? <a href={`/d/${prev}/`} rel="prev"><span aria-hidden="true">←</span> {dotDate(prev)}</a> : <span></span>}
+        {next ? <a href={`/d/${next}/`} rel="next">{dotDate(next)} <span aria-hidden="true">→</span></a> : <span></span>}
+      </nav>
+    </div>
+  </header>
+
+  {d.articles.length > 0 && (
+    <section class="section day__articles" aria-labelledby="day-articles-h">
+      <div class="wrap">
+        <h2 class="h2" id="day-articles-h" style="margin-bottom:32px">이 날<br /><strong>정리한 공시</strong></h2>
+        <ol class="rows">
+          {d.articles.map((a) => (
+            <li class="row">
+              <a href={`/a/${a.id}/`}>
+                <span>{a.kind_label}</span>
+                <span class="row__title"><b>{a.company}</b> {a.headline}</span>
+                <span class="row__pct">{a.market} {a.stock_code}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {d.market || d.filings ? <Market r={d} /> : null}
+
+  {!d.market && (
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <p class="note">이 날의 종가는 아직 반영되지 않았습니다. 공공데이터포털 시세는 다음 거래일 오후에 공개됩니다.</p>
+      </div>
+    </section>
+  )}
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <p class="note">{SITE.notice} 이 기록은 그날 이후 며칠 안에 확정되며, 확정된 뒤에는 바꾸지 않습니다.</p>
+      <a class="btn" href="/archive/" style="margin-top:28px">달력에서 다른 날 보기 <Fragment set:html={arrow} /></a>
+    </div>
+  </section>
+</Base>
