@@ -560,6 +560,8 @@ a.filed__type:hover { color: var(--amber-ink); }
 
 /* What stood out in a close (Movers.astro): index weight, sector groups, large moves with their filings and headlines */
 .movers { border-top: 1px solid var(--rule); }
+.overnight { border-top: 1px solid var(--rule); }
+.overnight .note { margin-top: 14px; }
 .mv-index { display: grid; gap: clamp(28px, 4vw, 44px); }
 .mv-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; border-top: 1px solid var(--ink); margin-top: 8px; }
 .mv-table th, .mv-table td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }

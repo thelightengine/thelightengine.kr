@@ -1,0 +1,23 @@
+---
+// 밤 사이 해외 소식 (kdata/news.py overnight): headlines about markets abroad from the previous close (15:30 KST) to
+// this day's open (09:00 KST), oldest first. The outlets' reporting, placed beside the day; never as its cause.
+import { longDate, kstTime } from '../lib/data.js';
+const { on, day, prev } = Astro.props;
+const outlets = [...new Set(on.items.map((n) => n.outlet))];
+---
+<section class="section overnight" id="overnight" aria-labelledby="overnight-h">
+  <div class="wrap split">
+    <div class="split__aside">
+      <h2 class="h2" id="overnight-h">{longDate(day)} 장이 열리기 전<br /><strong>밤 사이 해외 소식</strong></h2>
+      <p class="lede" style="font-size:1.05rem">{prev ? `${longDate(prev)} 장 마감(15:30)부터` : '전 거래일 장 마감(15:30)부터'} {longDate(day)} 개장(09:00)까지 나온 해외 증시·금리·환율·유가 보도입니다.</p>
+    </div>
+    <div>
+      <ol class="news__list">
+        {on.items.map((n) => (
+          <li><a href={n.url} rel="noopener nofollow"><span class="news__meta"><b>{n.outlet}</b> <time datetime={n.at}>{kstTime(n.at)}</time></span><span class="news__title">{n.title}</span></a></li>
+        ))}
+      </ol>
+      <p class="note">{outlets.join(', ')}의 공개 RSS에서 해외 시장을 다룬 제목만 골라 시간 순으로 놓았습니다. 사설·칼럼은 뺐습니다. 언론사의 보도이며 The Light Engine의 의견이 아닙니다. 이 보도가 이 날 국내 증시가 움직인 원인이라는 뜻은 아닙니다.</p>
+    </div>
+  </div>
+</section>

@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import Market from '../../components/Market.astro';
 import Movers from '../../components/Movers.astro';
+import Overnight from '../../components/Overnight.astro';
 import { archiveDays, dayIndexed, fullDate, dotDate, kstTime, SITE } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -41,6 +42,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
   </header>
 
   {d.movers && <Movers mv={d.movers} />}
+  {d.overnight?.items?.length > 0 && <Overnight on={d.overnight} day={d.date} prev={d.market?.prev} />}
 
   {d.articles.length > 0 && (
     <section class="section day__articles" aria-labelledby="day-articles-h">

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Market from '../components/Market.astro';
 import Movers from '../components/Movers.astro';
+import Overnight from '../components/Overnight.astro';
 import Ad from '../components/Ad.astro';
 import { GUIDES } from '../lib/guides.js';
 import { articles, feed, market, ART, SITE, dotDate, josa } from '../lib/data.js';
@@ -45,6 +46,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
   )}
 
   {market?.movers && <Movers mv={market.movers} />}
+  {market?.overnight?.items?.length > 0 && <Overnight on={market.overnight} day={market.market.date} prev={market.market.prev} />}
 
   <section class="section" id="latest" aria-labelledby="latest-h">
     <div class="wrap">
