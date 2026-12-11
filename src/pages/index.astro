@@ -13,7 +13,6 @@ import { GUIDES } from '../lib/guides.js';
 import { market, SITE, kstTime } from '../lib/data.js';
 
 const rep = market?.reported?.market ?? [];
-const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
 <Base description="매일 장 마감 뒤 한국 주식시장에서 눈에 띈 움직임과 그 앞뒤로 나온 공시·보도를 나란히 정리합니다. 투자 권유가 아닙니다.">
   <section class="front" aria-label="최근 장 마감">
@@ -68,7 +67,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
         <a href="/a/">정리한 공시 모아 보기</a>
         <a href="/archive/">지난 기록 달력</a>
         <a href="/learn/">숫자 읽는 법</a>
-        <a href={SITE.instagram} rel="noopener">인스타그램에서 매일 보기 <Fragment set:html={arrow} /></a>
+        <a href={SITE.instagram} rel="noopener">인스타그램에서 매일 보기</a>
       </p>
     </div>
   </section>
