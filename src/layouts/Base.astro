@@ -4,7 +4,7 @@ import '../styles/global.css';
 import { SITE } from '../lib/data.js';
 import MarketBar from '../components/MarketBar.astro';
 
-const { title, description, image, noindex = false } = Astro.props;
+const { title, description, image, imageAlt, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · 한국 시장의 하루`;
 // Tells search engines which "Light Engine" this is (other companies share the name).
 const home = new URL('/', Astro.site).href;
@@ -47,6 +47,8 @@ const schema = {
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />

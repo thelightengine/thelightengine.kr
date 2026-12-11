@@ -14,7 +14,6 @@ export function getStaticPaths() {
 
 const { a } = Astro.props;
 const c = a.company;
-const art = ART[a.kind] ?? ART.default;
 const funds = wonParts(a.funds.total);
 const after = a.shares.before + a.shares.new;
 const purposes = a.funds.purposes.map((p) => p.label).join(', ');
@@ -31,7 +30,7 @@ const others = articles.filter((x) => x.id !== a.id).slice(0, 6);
 const description = `${c.name}(${c.market}) ${longDate(a.date)} 유상증자 공시: 새 주식 ${fmt(a.shares.new)}주, 약 ${won(a.funds.total)}. 공시 숫자 그대로 정리했습니다.`;
 const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
-<Base title={`${c.name} 유상증자`} description={description} image={art.src}>
+<Base title={`${c.name} 유상증자`} description={description} image={`/og/${a.id}.png`} imageAlt={`${c.name} ${a.kind_label} 공시 숫자 요약`}>
   <article>
     <header class="hero">
       <div class="wrap">
