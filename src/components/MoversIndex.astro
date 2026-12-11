@@ -1,0 +1,40 @@
+---
+// The stocks that counted most toward each market's move, and the sectors where 15% moves bunched (Movers.astro).
+// show: 'both', 'index' or 'groups'
+const { mv, show = 'both' } = Astro.props;
+const S = mv.stocks;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%`;
+const pp = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%p`;
+---
+{show !== 'groups' && (
+<div class="mv-index">
+  {mv.index.map((m) => (
+    <div class="mv-index__item">
+      <p class="mk__name">{m.label} {pct(m.change_pct)} 가운데</p>
+      <table class="mv-table">
+        <thead><tr><th scope="col">종목</th><th scope="col" class="r">등락률</th><th scope="col" class="r">지수에 준 크기</th></tr></thead>
+        <tbody>
+          {m.top.map((t) => (
+            <tr><th scope="row">{S[t.code].name}</th><td class="r num">{pct(S[t.code].change_pct)}</td><td class="r num">{pp(t.contrib)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ))}
+  <p class="note mv-index__note">지수에 준 크기: 전 거래일 시가총액 비중 × 그날 등락률. 시장 전체의 등락률은 모든 종목의 이 값을 더한 것입니다.</p>
+</div>
+)}
+{show !== 'index' && mv.groups?.length > 0 && (
+  <div class="mv-block mv-block--groups">
+    <h3 class="sectors__h">한 업종에 몰린 움직임</h3>
+    <ul class="mv-groups">
+      {mv.groups.map((g) => (
+        <li>
+          <p class="mv-groups__head"><b>{g.sector}</b> {g.n}개 종목이 15% 넘게 {g.dir === 'up' ? '올랐습니다' : '내렸습니다'}</p>
+          <p class="mv-chips">{g.stocks.map((s) => <span>{s.name} <i class="num">{pct(s.change_pct)}</i></span>)}{g.n > g.stocks.length && <span class="mv-chips__more">외 {g.n - g.stocks.length}개</span>}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

@@ -1,0 +1,27 @@
+---
+// The latest close in one still line under the masthead, on every page: each market's move, how many stocks rose
+// and fell, trading value, and the count of 15% moves. Links to that day's record. Numbers only, no motion.
+import { market, won } from '../lib/data.js';
+const m = market?.market;
+const c = market?.movers?.counts;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%`;
+const wd = (d) => '일월화수목금토'[new Date(`${d}T12:00:00Z`).getUTCDay()];
+const md = (d) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
+---
+{m && (
+  <div class="mbar" role="region" aria-label="최근 장 마감">
+    <div class="mbar__in">
+      <a class="mbar__day" href={`/d/${m.date}/`}>{md(m.date)}({wd(m.date)}) 장 마감</a>
+      {Object.values(m.markets).map((x) => (
+        <span class="mbar__mk">
+          <b>{x.label}</b> <strong class="num">{pct(x.change_pct)}</strong>
+          <span class="mbar__sub num">오름 {x.up.toLocaleString('ko-KR')} · 내림 {x.down.toLocaleString('ko-KR')} · {won(x.amount)}</span>
+        </span>
+      ))}
+      {c && (c.up > 0 || c.down > 0) && (
+        <a class="mbar__mv" href="/#movers-list">15% 넘게 오른 종목 <b class="num">{c.up}</b> · 내린 종목 <b class="num">{c.down}</b></a>
+      )}
+    </div>
+  </div>
+)}

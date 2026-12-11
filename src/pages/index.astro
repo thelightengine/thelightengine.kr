@@ -5,55 +5,47 @@ import Movers from '../components/Movers.astro';
 import Overnight from '../components/Overnight.astro';
 import Ad from '../components/Ad.astro';
 import { GUIDES } from '../lib/guides.js';
-import { articles, feed, market, ART, SITE, dotDate, josa } from '../lib/data.js';
+import { articles, feed, market, SITE, dotDate, josa } from '../lib/data.js';
 
 const [lead, ...rest] = articles;
 const counts = Object.entries(
   feed.reduce((m, f) => ((m[f.type] = (m[f.type] ?? 0) + 1), m), {}),
 ).sort((x, y) => y[1] - x[1]);
 const days = feed.length ? [feed.at(-1).date, feed[0].date].sort() : [];
-const marquee = feed.filter((f, i) => feed.findIndex((g) => g.company === f.company && g.type === f.type) === i).slice(0, 24);
 
 const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
 <Base description="매일 장 마감 뒤 한국 주식시장에서 눈에 띈 움직임과 그 앞뒤로 나온 공시·보도를 나란히 정리합니다. 투자 권유가 아닙니다.">
-  <header class="hero">
-    <div class="wrap">
-      <h1 class="display" data-split>The Light Engine<strong>한국 시장의 하루를 숫자 그대로</strong></h1>
-      <p class="lede hero__meta">장이 끝나면 시장에서 눈에 띈 움직임을 찾아, 그 앞뒤로 나온 공시와 보도를 나란히 놓습니다. 주식 수와 지배구조가 바뀌는 큰 공시는 숫자 그대로 풀어 씁니다.</p>
-    </div>
-    <figure class="hero__figure">
-      <div class="grow" data-grow>
-        <img src={ART.home.src} alt={ART.home.alt} width="1536" height="768" fetchpriority="high" />
+  <section class="front" aria-label="최근 장 마감">
+    <div class="wrap front__grid">
+      <div class="front__main">
+        {market?.movers ? <Movers mv={market.movers} part="head" h1 /> : (
+          <div class="front__lead"><h1 class="front__h">한국 시장의 하루를 숫자 그대로</h1><p class="front__lede">장이 끝나면 시장에서 눈에 띈 움직임을 찾아, 그 앞뒤로 나온 공시와 보도를 나란히 놓습니다.</p></div>
+        )}
       </div>
-    </figure>
-  </header>
-
-  {marquee.length > 0 && (
-    <section class="navy" aria-label="최근 공시 흐름" style="margin-top:clamp(40px,6vw,80px)">
-      <div class="marquee">
-        <div class="marquee__track">
-          {[0, 1].map((dup) => (
-            <div aria-hidden={dup ? 'true' : undefined} style="display:flex">
-              {marquee.map((f) => (
-                <span class="marquee__item"><i aria-hidden="true"></i><b>{f.company}</b> {f.type}</span>
+      <aside class="front__rail" aria-label="함께 볼 것">
+        {market?.overnight?.items?.length > 0 && <Overnight on={market.overnight} day={market.market.date} prev={market.market.prev} compact />}
+        {articles.length > 0 && (
+          <section class="rail__block" aria-labelledby="rail-latest-h">
+            <h2 class="rail__h" id="rail-latest-h">최근 정리한 공시<a href="#latest">전체</a></h2>
+            <ol class="rail__list">
+              {articles.slice(0, 5).map((a) => (
+                <li><a href={`/a/${a.id}/`}><span class="news__meta"><time datetime={a.date}>{dotDate(a.date)}</time> <b>{a.kind_label}</b></span><b class="rail__co">{a.company.name}</b> {a.headline}</a></li>
               ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
+            </ol>
+          </section>
+        )}
+      </aside>
+    </div>
+  </section>
 
-  {market?.movers && <Movers mv={market.movers} />}
-  {market?.overnight?.items?.length > 0 && <Overnight on={market.overnight} day={market.market.date} prev={market.market.prev} />}
+  {market?.movers && <Movers mv={market.movers} part="body" />}
 
   <section class="section" id="latest" aria-labelledby="latest-h">
     <div class="wrap">
       <h2 class="h2" id="latest-h" style="margin-bottom:clamp(40px,5vw,64px)">최근<br /><strong>정리한 공시</strong></h2>
       {lead && (
-        <a class="lead-story" href={`/a/${lead.id}/`}>
-          <div class="lead-story__img"><img src={(ART[lead.kind] ?? ART.default).src} alt="" width="1536" height="768" /></div>
+        <a class="lead-story lead-story--text" href={`/a/${lead.id}/`}>
           <div>
             <h3 class="h2">{lead.company.name}<br /><strong>{lead.headline}</strong></h3>
             <p class="meta" style="margin-bottom:16px"><time datetime={lead.date}>{dotDate(lead.date)}</time><span>{lead.company.market}</span><span>{lead.kind_label}</span></p>

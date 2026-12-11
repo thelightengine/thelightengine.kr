@@ -2,9 +2,21 @@
 // 밤 사이 해외 소식 (kdata/news.py overnight): headlines about markets abroad from the previous close (15:30 KST) to
 // this day's open (09:00 KST), oldest first. The outlets' reporting, placed beside the day; never as its cause.
 import { longDate, kstTime } from '../lib/data.js';
-const { on, day, prev } = Astro.props;
+const { on, day, prev, compact = false } = Astro.props;
+const hm = (iso) => kstTime(iso).slice(6);                 // 21:07
 const outlets = [...new Set(on.items.map((n) => n.outlet))];
 ---
+{compact ? (
+<section class="rail__block" aria-labelledby="overnight-h">
+  <h2 class="rail__h" id="overnight-h">밤 사이 해외 소식<span>{prev ? `${longDate(prev)} 15:30` : '전 거래일 15:30'} – {longDate(day)} 09:00</span></h2>
+  <ol class="rail__list">
+    {on.items.map((n) => (
+      <li><a href={n.url} rel="noopener nofollow"><span class="news__meta"><time datetime={n.at}>{hm(n.at)}</time> <b>{n.outlet}</b></span>{n.title}</a></li>
+    ))}
+  </ol>
+  <p class="note rail__note">해외 시장을 다룬 언론사 보도 제목입니다. The Light Engine의 의견이 아니며, 국내 증시가 움직인 원인이라는 뜻도 아닙니다.</p>
+</section>
+) : (
 <section class="section overnight" id="overnight" aria-labelledby="overnight-h">
   <div class="wrap split">
     <div class="split__aside">
@@ -21,3 +33,4 @@ const outlets = [...new Set(on.items.map((n) => n.outlet))];
     </div>
   </div>
 </section>
+)}

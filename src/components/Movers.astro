@@ -3,7 +3,10 @@
 // the sectors they bunched in, unusual trading value, 1-year highs and lows. Beside each stock, the filings and the
 // headlines that came out around it: side by side, never as a cause. Rules only; nothing here judges a stock.
 import { longDate, dotDate, won, kstTime } from '../lib/data.js';
-const { mv, id = 'movers' } = Astro.props;
+import MoversIndex from './MoversIndex.astro';
+// part: 'all' (day pages), 'head' (the home page's lead: heading, index weight, sector groups) or 'body' (the rest).
+const { mv, id = 'movers', part = 'all', h1 = false } = Astro.props;
+const H = h1 ? 'h1' : 'h2';
 const NEWS_SINCE = '2026-12-09';                       // headlines were collected from this day on
 const S = mv.stocks;
 const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
@@ -18,44 +21,28 @@ const lead = [
   g0 ? `그중 ${g0.n}개가 ${g0.sector} 종목입니다.` : '',
 ].join(' ');
 ---
-<section class="section movers" id={id} aria-labelledby={`${id}-h`}>
+{part === 'head' ? (
+  <div class="front__lead" id={id}>
+    <p class="kicker"><a href={`/d/${mv.date}/`}>{longDate(mv.date)} 장 마감</a></p>
+    <H class="front__h" id={`${id}-h`}>눈에 띈 움직임</H>
+    <p class="front__lede">{lead}</p>
+    <MoversIndex mv={mv} />
+  </div>
+) : (
+<section class={`section movers${part === 'body' ? ' movers--body' : ''}`} id={part === 'body' ? `${id}-list` : id} aria-labelledby={`${id}-h`}>
   <div class="wrap">
-    <div class="split">
-      <div class="split__aside">
-        <h2 class="h2" id={`${id}-h`}>{longDate(mv.date)} 장 마감<br /><strong>눈에 띈 움직임</strong></h2>
-        <p class="lede" style="font-size:1.05rem">{lead}</p>
+    {part === 'all' ? (
+      <div class="split">
+        <div class="split__aside">
+          <H class="h2" id={`${id}-h`}>{longDate(mv.date)} 장 마감<br /><strong>눈에 띈 움직임</strong></H>
+          <p class="lede" style="font-size:1.05rem">{lead}</p>
+        </div>
+        <MoversIndex mv={mv} show="index" />
       </div>
-      <div class="mv-index">
-        {mv.index.map((m) => (
-          <div class="mv-index__item">
-            <p class="mk__name">{m.label} {pct(m.change_pct)} 가운데</p>
-            <table class="mv-table">
-              <thead><tr><th scope="col">종목</th><th scope="col" class="r">등락률</th><th scope="col" class="r">지수에 준 크기</th></tr></thead>
-              <tbody>
-                {m.top.map((t) => (
-                  <tr><th scope="row">{S[t.code].name}</th><td class="r num">{pct(S[t.code].change_pct)}</td><td class="r num">{pp(t.contrib)}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
-        <p class="note">지수에 준 크기: 전 거래일 시가총액 비중 × 그날 등락률. 시장 전체의 등락률은 모든 종목의 이 값을 더한 것입니다.</p>
-      </div>
-    </div>
-
-    {mv.groups?.length > 0 && (
-      <div class="mv-block">
-        <h3 class="sectors__h">한 업종에 몰린 움직임</h3>
-        <ul class="mv-groups">
-          {mv.groups.map((g) => (
-            <li>
-              <p class="mv-groups__head"><b>{g.sector}</b> {g.n}개 종목이 15% 넘게 {g.dir === 'up' ? '올랐습니다' : '내렸습니다'}</p>
-              <p class="mv-chips">{g.stocks.map((s) => <span>{s.name} <i class="num">{pct(s.change_pct)}</i></span>)}{g.n > g.stocks.length && <span class="mv-chips__more">외 {g.n - g.stocks.length}개</span>}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+    ) : (
+      <h2 class="sr-only" id={`${id}-h`}>{longDate(mv.date)} 크게 움직인 종목</h2>
     )}
+    {part === 'all' && <MoversIndex mv={mv} show="groups" />}
 
     {big.length > 0 && (
       <div class="mv-block">
@@ -120,3 +107,4 @@ const lead = [
     <p class="note" style="margin-top:clamp(40px,5vw,64px)">출처: 금융위원회 주식시세정보(공공데이터포털), 금융감독원 DART, 각 언론사 RSS(제목과 링크만). 숫자를 고른 기준은 <a href="/learn/numbers/">숫자는 어떻게 계산하나</a>에 있습니다. 투자 권유가 아닙니다.</p>
   </div>
 </section>
+)}
