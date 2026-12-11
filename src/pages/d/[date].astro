@@ -28,7 +28,7 @@ const summary = [
 const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
 <Base title={`${fullDate(d.date)} 시장 기록`} description={`${fullDate(d.date)} 한국 주식시장 기록. ${summary}. 공개 자료를 모아 정리했습니다.`}
-      noindex={!dayIndexed(d)}>
+      noindex={!dayIndexed(d)} image={`/og/d/${d.date}.png`} imageAlt={`${fullDate(d.date)} 시장 기록: ${summary}`}>
   <header class="guide__head">
     <div class="wrap">
       <p class="meta"><a href="/archive/">지난 기록</a><span>{d.date.slice(0, 4)}년 {Number(d.date.slice(5, 7))}월</span></p>

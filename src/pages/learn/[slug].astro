@@ -9,7 +9,7 @@ export function getStaticPaths() {
 const { g } = Astro.props;
 const others = LEARN.filter((x) => x.slug !== g.slug);
 ---
-<Base title={g.name} description={`${g.short} 실제 공시와 시장 기록을 예로 듭니다.`}>
+<Base image={`/og/p/learn-${g.slug}.png`} title={g.name} description={`${g.short} 실제 공시와 시장 기록을 예로 듭니다.`}>
   <article>
     <header class="guide__head">
       <div class="wrap">

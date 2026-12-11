@@ -10,7 +10,7 @@ const { g } = Astro.props;
 const others = GUIDES.filter((x) => x.slug !== g.slug);
 const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
-<Base title={`${g.name} 공시 읽는 법`} description={`${g.name} 공시가 무엇인지, 주주에게 무엇이 바뀌는지, 원문에서 무엇을 확인할지 정리했습니다. ${g.short}`}>
+<Base image={`/og/p/guide-${g.slug}.png`} title={`${g.name} 공시 읽는 법`} description={`${g.name} 공시가 무엇인지, 주주에게 무엇이 바뀌는지, 원문에서 무엇을 확인할지 정리했습니다. ${g.short}`}>
   <article>
     <header class="guide__head">
       <div class="wrap">
