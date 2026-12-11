@@ -54,6 +54,7 @@ export const fullDate = (d) => {
 export const SITE = {
   name: 'The Light Engine',
   instagram: 'https://www.instagram.com/the.lightengine/',
+  threads: 'https://www.threads.com/@the.lightengine',
   notice: '투자 권유가 아닙니다. 공개 자료를 모아 보여 드리며, 판단과 책임은 이용자에게 있습니다.',
   // Contact address on the site's own domain. Set once Cloudflare Email Routing is live; until then pages point to Instagram DM.
   contact: 'contact@thelightengine.kr',

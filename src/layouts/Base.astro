@@ -21,7 +21,7 @@ const schema = {
       description: '장이 끝나면 한국 주식시장에서 눈에 띈 움직임을 찾아, 그 앞뒤로 나온 공시(DART)와 언론 보도를 나란히 정리하는 데이터 사이트. 시세는 공공데이터포털. 투자 권유가 아닙니다.',
       knowsAbout: ['한국 주식시장', '코스피', '코스닥', '장 마감', '특징주', '전자공시', 'DART'],
       areaServed: 'KR',
-      sameAs: [SITE.instagram],
+      sameAs: [SITE.instagram, SITE.threads],
       ...(SITE.contact && { email: SITE.contact }),
     },
     {
@@ -88,6 +88,7 @@ const schema = {
           <a href="/legal/terms/">이용약관</a>
           <a href="/legal/privacy/">개인정보처리방침</a>
           <a href={SITE.instagram} rel="noopener">인스타그램</a>
+          <a href={SITE.threads} rel="noopener">스레드</a>
           {SITE.contact && <a href={`mailto:${SITE.contact}`}>문의</a>}
         </nav>
       </div>

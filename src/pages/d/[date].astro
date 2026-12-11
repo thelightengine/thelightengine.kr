@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Market from '../../components/Market.astro';
 import Movers from '../../components/Movers.astro';
 import Overnight from '../../components/Overnight.astro';
+import Follow from '../../components/Follow.astro';
 import { archiveDays, dayIndexed, fullDate, dotDate, kstTime, SITE } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -98,6 +99,7 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
     <div class="wrap">
       <p class="note">{SITE.notice} 이 기록은 그날 이후 며칠 안에 확정되며, 확정된 뒤에는 바꾸지 않습니다.</p>
       <a class="btn" href="/archive/" style="margin-top:28px">달력에서 다른 날 보기 <Fragment set:html={arrow} /></a>
+      <Follow title={`${fullDate(d.date)} 시장 기록 · The Light Engine`} />
     </div>
   </section>
 </Base>

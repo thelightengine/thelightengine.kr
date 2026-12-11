@@ -737,3 +737,13 @@ a.filed__type:hover { color: var(--amber-ink); }
 @media (max-width: 960px) { .more__grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .more__grid { grid-template-columns: 1fr; } }
 .list-head { padding: clamp(32px, 5vw, 64px) 0 clamp(20px, 3vw, 32px); }
+
+/* Follow and share (components/Follow.astro) */
+.follow { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 32px; }
+.navy .follow { border-top-color: var(--navy-rule); }
+.follow__line { margin: 0 0 16px; font-size: 16px; color: var(--ink-2); }
+.navy .follow__line { color: var(--on-navy-2); }
+.follow__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.follow__share { background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.follow__done { margin: 12px 0 0; font-size: 14px; color: var(--ink-3); }
+.close .follow__links { justify-content: center; }

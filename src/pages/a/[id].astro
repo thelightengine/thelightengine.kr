@@ -6,6 +6,7 @@ import Insiders from '../../components/Insiders.astro';
 import Reaction from '../../components/Reaction.astro';
 import Valuation from '../../components/Valuation.astro';
 import Ad from '../../components/Ad.astro';
+import Follow from '../../components/Follow.astro';
 import { articles, archiveDay, ART, SITE, fmt, won, wonParts, dotDate, longDate, josa, kstTime } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -208,8 +209,8 @@ const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="
   <section class="navy close">
     <div class="wrap">
       <h2 class="h2">매일 나오는 공시를<br /><strong>모아 보여 드립니다</strong></h2>
-      <p>새 공시가 나오면 인스타그램에 먼저 올리고, 자세한 내용은 이곳에 정리합니다.</p>
-      <a class="btn btn--amber" href={SITE.instagram} rel="noopener">인스타그램에서 보기 <Fragment set:html={arrow} /></a>
+      <p>새 공시가 나오면 인스타그램과 스레드에 먼저 올리고, 자세한 내용은 이곳에 정리합니다.</p>
+      <Follow title={`${c.name} 유상증자 · The Light Engine`} line="이 공시가 궁금할 만한 사람에게 보내 주세요." />
     </div>
   </section>
 </Base>
