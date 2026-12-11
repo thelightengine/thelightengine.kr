@@ -1,119 +1,75 @@
 ---
+// Home: the latest close as a front page. The day's lead (what stood out, with the filings and headlines around the
+// large moves) beside a rail of what was reported; a strip of the other notable stocks; the close at a glance.
+// Filing write-ups have their own list at /a/. Everything deeper is one click away on the day page.
 import Base from '../layouts/Base.astro';
-import Market from '../components/Market.astro';
 import Movers from '../components/Movers.astro';
+import MoversCompact from '../components/MoversCompact.astro';
+import MoverCarousel from '../components/MoverCarousel.astro';
+import MarketGlance from '../components/MarketGlance.astro';
 import Overnight from '../components/Overnight.astro';
 import Ad from '../components/Ad.astro';
 import { GUIDES } from '../lib/guides.js';
-import { articles, feed, market, SITE, dotDate, josa } from '../lib/data.js';
+import { market, SITE, kstTime } from '../lib/data.js';
 
-const [lead, ...rest] = articles;
-const counts = Object.entries(
-  feed.reduce((m, f) => ((m[f.type] = (m[f.type] ?? 0) + 1), m), {}),
-).sort((x, y) => y[1] - x[1]);
-const days = feed.length ? [feed.at(-1).date, feed[0].date].sort() : [];
-
+const rep = market?.reported?.market ?? [];
 const arrow = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
 <Base description="매일 장 마감 뒤 한국 주식시장에서 눈에 띈 움직임과 그 앞뒤로 나온 공시·보도를 나란히 정리합니다. 투자 권유가 아닙니다.">
   <section class="front" aria-label="최근 장 마감">
     <div class="wrap front__grid">
       <div class="front__main">
-        {market?.movers ? <Movers mv={market.movers} part="head" h1 /> : (
+        {market?.movers ? (
+          <>
+            <Movers mv={market.movers} part="head" h1 />
+            <MoversCompact mv={market.movers} />
+          </>
+        ) : (
           <div class="front__lead"><h1 class="front__h">한국 시장의 하루를 숫자 그대로</h1><p class="front__lede">장이 끝나면 시장에서 눈에 띈 움직임을 찾아, 그 앞뒤로 나온 공시와 보도를 나란히 놓습니다.</p></div>
         )}
       </div>
-      <aside class="front__rail" aria-label="함께 볼 것">
+      <aside class="front__rail" aria-label="이 날 나온 보도">
         {market?.overnight?.items?.length > 0 && <Overnight on={market.overnight} day={market.market.date} prev={market.market.prev} compact />}
-        {articles.length > 0 && (
-          <section class="rail__block" aria-labelledby="rail-latest-h">
-            <h2 class="rail__h" id="rail-latest-h">최근 정리한 공시<a href="#latest">전체</a></h2>
+        {rep.length > 0 && (
+          <section class="rail__block" aria-labelledby="rail-rep-h">
+            <h2 class="rail__h" id="rail-rep-h">이 날 함께 나온 보도<span>전날 18:00 – 이 날 18:00</span></h2>
             <ol class="rail__list">
-              {articles.slice(0, 5).map((a) => (
-                <li><a href={`/a/${a.id}/`}><span class="news__meta"><time datetime={a.date}>{dotDate(a.date)}</time> <b>{a.kind_label}</b></span><b class="rail__co">{a.company.name}</b> {a.headline}</a></li>
+              {rep.map((n) => (
+                <li><a href={n.url} rel="noopener nofollow"><span class="news__meta"><time datetime={n.at}>{kstTime(n.at)}</time> <b>{n.outlet}</b></span>{n.title}</a></li>
               ))}
             </ol>
+            <p class="note rail__note">국내 시장을 다룬 언론사 보도 제목입니다. 같은 날 나왔다는 것이 숫자의 원인이라는 뜻은 아닙니다.</p>
           </section>
         )}
       </aside>
     </div>
   </section>
 
-  {market?.movers && <Movers mv={market.movers} part="body" />}
+  {market?.movers && <MoverCarousel mv={market.movers} />}
 
-  <section class="section" id="latest" aria-labelledby="latest-h">
+  {market && <MarketGlance r={market} />}
+
+  <Ad id="home_market" />
+
+  <section class="more" aria-labelledby="types-h">
     <div class="wrap">
-      <h2 class="h2" id="latest-h" style="margin-bottom:clamp(40px,5vw,64px)">최근<br /><strong>정리한 공시</strong></h2>
-      {lead && (
-        <a class="lead-story lead-story--text" href={`/a/${lead.id}/`}>
-          <div>
-            <h3 class="h2">{lead.company.name}<br /><strong>{lead.headline}</strong></h3>
-            <p class="meta" style="margin-bottom:16px"><time datetime={lead.date}>{dotDate(lead.date)}</time><span>{lead.company.market}</span><span>{lead.kind_label}</span></p>
-            <p class="lede" style="font-size:1.05rem">지금까지 발행된 주식의 {lead.shares.pct_of_before}%에 해당하는 새 주식입니다. {josa(lead.company.name, '이', '가')} 공시한 숫자를 그대로 정리했습니다.</p>
-          </div>
-        </a>
-      )}
-      <ol class="rows">
-        {rest.map((a) => (
-          <li class="row">
-            <a href={`/a/${a.id}/`}>
-              <time datetime={a.date}>{dotDate(a.date)}</time>
-              <span class="row__title"><b>{a.company.name}</b> {a.headline}</span>
-              <span class="row__pct">기존 대비 {a.shares.pct_of_before}%</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
- {market && <Market r={market} />}
- {market && (
-   <div class="wrap" style="margin-top:-48px;margin-bottom:24px">
-     <a class="btn" href="/archive/">지난 기록 달력 <Fragment set:html={arrow} /></a>
-   </div>
- )}
-
-
-  {counts.length > 0 && (
-    <section class="navy stats" aria-labelledby="counts-h">
-      <div class="wrap">
-        <h2 class="h2" id="counts-h">최근 나온<br /><strong>주요 공시</strong></h2>
-        <div class="counts" style="margin-top:48px">
-          {counts.map(([type, n]) => (
-            <div class="stat">
-              <div class="stat__value"><span data-count={n}>{n}</span><span class="stat__unit">건</span></div>
-              <p class="stat__label">{type}</p>
-            </div>
-          ))}
-        </div>
-        <p class="stats__note">{days.length ? `${dotDate(days[0])}–${dotDate(days[1])}` : ''} 코스피·코스닥 상장사가 낸 주요사항보고서 기준(정정 공시 제외). 출처: 금융감독원 OpenDART.</p>
+      <div class="more__head">
+        <h2 class="rail__h" id="types-h">공시 유형 읽는 법 <a href="/guide/">전체 보기</a></h2>
       </div>
-    </section>
-  )}
-
-  <section class="section" id="types" aria-labelledby="types-h">
-    <div class="wrap strip-head">
-      <h2 class="h2" id="types-h" style="margin:0">공시 유형<br /><strong>읽는 법</strong></h2>
-      <a class="btn" href="/guide/">전체 보기 <Fragment set:html={arrow} /></a>
-    </div>
-    <div class="strip">
-      {GUIDES.map((g) => (
-        <a class="type-tile" href={`/guide/${g.slug}/`}>
-          <h3>{g.name}</h3>
-          <p>{g.short}</p>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <Ad id="home_close" />
-
-  <section class="navy close">
-    <div class="wrap">
-      <h2 class="h2">매일 나오는 공시를<br /><strong>모아 보여 드립니다</strong></h2>
-      <p>새 공시가 나오면 인스타그램에 먼저 올리고, 자세한 내용은 이곳에 정리합니다. {SITE.notice}</p>
-      <a class="btn btn--amber" href={SITE.instagram} rel="noopener">인스타그램에서 보기 <Fragment set:html={arrow} /></a>
+      <div class="more__grid">
+        {GUIDES.map((g) => (
+          <a class="more__tile" href={`/guide/${g.slug}/`}>
+            <b>{g.name}</b>
+            <span>{g.short}</span>
+          </a>
+        ))}
+      </div>
+      <p class="more__foot">
+        <a href="/a/">정리한 공시 모아 보기</a>
+        <a href="/archive/">지난 기록 달력</a>
+        <a href="/learn/">숫자 읽는 법</a>
+        <a href={SITE.instagram} rel="noopener">인스타그램에서 매일 보기 <Fragment set:html={arrow} /></a>
+      </p>
     </div>
   </section>
 </Base>

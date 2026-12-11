@@ -1,0 +1,37 @@
+---
+// Home: the large moves of the close as compact rows, each with the first filing or headline that came out around
+// it. The full list with every filing and headline is on the day page. Side by side, never as a cause.
+import { dotDate, kstTime, won } from '../lib/data.js';
+const { mv } = Astro.props;
+const S = mv.stocks;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%`;
+const rows = [...mv.up.slice(0, 8).map((k) => ['up', k]), ...mv.down.slice(0, 3).map((k) => ['down', k])];
+const total = mv.up.length + mv.down.length;
+---
+{rows.length > 0 && (
+  <div class="mv-block mvc">
+    <h3 class="sectors__h">크게 움직인 종목과 그 앞뒤의 공시·보도</h3>
+    <ol class="mvc__list">
+      {rows.map(([dir, k]) => {
+        const s = S[k];
+        const f = s.filings[0];
+        const n = s.news[0];
+        const more = s.filings.length + s.news.length - 1;
+        return (
+          <li class="mvc__row">
+            <p class="mvc__name"><b>{s.name}</b><span>{s.sector !== '기타' ? s.sector : (s.market === 'KOSPI' ? '코스피' : '코스닥')} · {won(s.amount)}</span></p>
+            <p class={`mvc__move num mvc__move--${dir}`}>{pct(s.change_pct)}{s.limit && <small>{dir === 'up' ? '상한가' : '하한가'}</small>}</p>
+            <p class="mvc__ev">
+              {f ? <a href={f.url} rel="noopener"><b>공시 {dotDate(f.date).slice(5)}</b>{f.title}</a>
+                 : n ? <a href={n.url} rel="noopener nofollow"><b>{n.outlet} {kstTime(n.at).slice(6)}</b>{n.title}</a>
+                 : <span class="mvc__none">같은 기간의 공시·보도 없음</span>}
+              {more > 0 && <span class="mvc__more">+{more}</span>}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="note mvc__note">거래대금 30억 원 이상, 15% 넘게 움직인 보통주{total > rows.length ? ` ${total}개 가운데 ${rows.length}개` : ''}. 공시는 전 거래일부터 이 날까지, 보도는 전날 저녁부터 다음 날 아침까지입니다. 같은 때 나왔다는 것이 원인이라는 뜻은 아닙니다. <a href={`/d/${mv.date}/#movers`}>모든 공시·보도와 함께 보기 →</a></p>
+  </div>
+)}

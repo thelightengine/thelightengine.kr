@@ -6,6 +6,7 @@ import { LEARN } from '../lib/learn.js';
 export function GET({ site }) {
   const urls = [
     ['/', articles[0]?.date],
+    ['/a/', articles[0]?.date],
     ...articles.map((a) => [`/a/${a.id}/`, a.date]),
     ['/archive/', archiveDays.at(-1)?.date],
     ...archiveDays.filter(dayIndexed).map((d) => [`/d/${d.date}/`, d.date]),

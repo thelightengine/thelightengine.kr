@@ -28,11 +28,11 @@ const pp = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%p`;
 {show !== 'index' && mv.groups?.length > 0 && (
   <div class="mv-block mv-block--groups">
     <h3 class="sectors__h">한 업종에 몰린 움직임</h3>
-    <ul class="mv-groups">
+    <ul class="mv-glist">
       {mv.groups.map((g) => (
         <li>
-          <p class="mv-groups__head"><b>{g.sector}</b> {g.n}개 종목이 15% 넘게 {g.dir === 'up' ? '올랐습니다' : '내렸습니다'}</p>
-          <p class="mv-chips">{g.stocks.map((s) => <span>{s.name} <i class="num">{pct(s.change_pct)}</i></span>)}{g.n > g.stocks.length && <span class="mv-chips__more">외 {g.n - g.stocks.length}개</span>}</p>
+          <p class="mv-glist__head"><b>{g.sector}</b><span class="num">{g.n}개 종목 {g.dir === 'up' ? '15% 넘게 오름' : '15% 넘게 내림'}</span></p>
+          <p class="mv-glist__names">{g.stocks.map((s, i) => <>{i > 0 && <span class="sep" aria-hidden="true"> · </span>}<span>{s.name} <b class="num">{pct(s.change_pct)}</b></span></>)}{g.n > g.stocks.length && <span class="mv-glist__more"> 외 {g.n - g.stocks.length}개</span>}</p>
         </li>
       ))}
     </ul>

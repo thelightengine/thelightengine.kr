@@ -1,0 +1,30 @@
+---
+// Every filing write-up, newest first (moved here from the home page).
+import Base from '../../layouts/Base.astro';
+import { articles, dotDate } from '../../lib/data.js';
+---
+<Base title="정리한 공시" description="주식 수와 지배구조가 바뀌는 큰 공시를 공시에 적힌 숫자 그대로 풀어 쓴 글을 모았습니다. 투자 권유가 아닙니다.">
+  <header class="list-head">
+    <div class="wrap">
+      <p class="kicker">공시 풀어 읽기</p>
+      <h1 class="front__h">정리한 공시</h1>
+      <p class="front__lede">새 주식을 발행하는 유상증자처럼 주식 수와 지배구조가 바뀌는 큰 공시를, 공시에 적힌 숫자와 회사의 규모·재무·주가를 나란히 놓고 정리했습니다. {articles.length}건, 최신순입니다.</p>
+    </div>
+  </header>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <ol class="rows">
+        {articles.map((a) => (
+          <li class="row">
+            <a href={`/a/${a.id}/`}>
+              <time datetime={a.date}>{dotDate(a.date)}</time>
+              <span class="row__title"><b>{a.company.name}</b> {a.headline}</span>
+              <span class="row__pct">{a.kind_label} · 기존 대비 {a.shares.pct_of_before}%</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="note" style="margin-top:24px">출처: 금융감독원 DART 주요사항보고서. 각 글에 원문 링크와 접수번호를 적었습니다. 투자 권유가 아닙니다.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,57 @@
+---
+// Home: the other things that stood out in the close, one card each, in a strip that turns on its own (paused while
+// pointed at, focused or touched, and still under reduced motion): unusual trading value, then 1-year highs and lows.
+import { won } from '../lib/data.js';
+const { mv } = Astro.props;
+const S = mv.stocks;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%`;
+const cards = [
+  ...mv.volume.map((v) => ({ tag: `거래대금 평소의 ${v.ratio.toLocaleString('ko-KR')}배`, code: v.code, sub: `거래대금 약 ${won(S[v.code].amount)} · 최근 ${mv.rules.volume_days}거래일 평균 대비` })),
+  ...mv.high.map((k) => ({ tag: '1년 최고 종가', code: k, sub: `직전 ${mv.rules.year_days}거래일의 모든 종가보다 높음` })),
+  ...mv.low.map((k) => ({ tag: '1년 최저 종가', code: k, sub: `직전 ${mv.rules.year_days}거래일의 모든 종가보다 낮음` })),
+];
+---
+{cards.length > 0 && (
+  <section class="mcar" aria-labelledby="mcar-h" data-carousel>
+    <div class="wrap">
+      <div class="mcar__head">
+        <h2 class="rail__h mcar__h" id="mcar-h">그 밖에 눈에 띈 종목 <span>거래대금 급증 {mv.volume.length} · 1년 최고 {mv.high.length} · 1년 최저 {mv.low.length}</span></h2>
+        <div class="mcar__nav">
+          <button type="button" data-prev aria-label="이전">‹</button>
+          <button type="button" data-next aria-label="다음">›</button>
+        </div>
+      </div>
+      <ol class="mcar__track" data-track tabindex="0" aria-label="눈에 띈 종목 카드">
+        {cards.map((c) => (
+          <li class="mcar__card">
+            <p class="mcar__tag">{c.tag}</p>
+            <p class="mcar__name">{S[c.code].name}</p>
+            <p class="mcar__move num">{pct(S[c.code].change_pct)}</p>
+            <p class="mcar__sub">{c.sub}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="note">거래대금 급증: 100억 원 이상이면서 최근 {mv.rules.volume_days}거래일 평균의 {mv.rules.volume_x}배 넘음. 1년 최고·최저: 시가총액 상위 {mv.rules.top_n}개 회사의 종가 기준(주식 수가 크게 바뀐 회사 제외).</p>
+    </div>
+  </section>
+)}
+<script>
+  for (const root of document.querySelectorAll('[data-carousel]')) {
+    const track = root.querySelector('[data-track]');
+    const step = () => (track.querySelector('li')?.getBoundingClientRect().width ?? 280) + 16;
+    const go = (dir) => {
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (dir > 0 && end) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else track.scrollBy({ left: dir * step(), behavior: 'smooth' });
+    };
+    root.querySelector('[data-prev]').addEventListener('click', () => go(-1));
+    root.querySelector('[data-next]').addEventListener('click', () => go(1));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    let hold = false;
+    for (const [ev, v] of [['mouseenter', true], ['mouseleave', false], ['focusin', true], ['focusout', false], ['touchstart', true]]) {
+      root.addEventListener(ev, () => (hold = v), { passive: true });
+    }
+    setInterval(() => { if (!hold && !document.hidden && track.scrollWidth > track.clientWidth) go(1); }, 4500);
+  }
+</script>

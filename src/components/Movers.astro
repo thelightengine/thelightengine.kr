@@ -98,8 +98,10 @@ const lead = [
     {(mv.high.length > 0 || mv.low.length > 0) && (
       <div class="mv-block">
         <h3 class="sectors__h">1년 중 가장 높은·낮은 종가</h3>
-        {mv.high.length > 0 && <p class="mv-chips"><b class="mv-chips__label">1년 최고</b>{mv.high.map((k) => <span>{S[k].name} <i class="num">{pct(S[k].change_pct)}</i></span>)}</p>}
-        {mv.low.length > 0 && <p class="mv-chips"><b class="mv-chips__label">1년 최저</b>{mv.low.map((k) => <span>{S[k].name} <i class="num">{pct(S[k].change_pct)}</i></span>)}</p>}
+        <ul class="mv-glist">
+          {mv.high.length > 0 && <li><p class="mv-glist__head"><b>1년 최고</b><span class="num">{mv.high.length}개 종목</span></p><p class="mv-glist__names">{mv.high.map((k, i) => <>{i > 0 && <span class="sep" aria-hidden="true"> · </span>}<span>{S[k].name} <b class="num">{pct(S[k].change_pct)}</b></span></>)}</p></li>}
+          {mv.low.length > 0 && <li><p class="mv-glist__head"><b>1년 최저</b><span class="num">{mv.low.length}개 종목</span></p><p class="mv-glist__names">{mv.low.map((k, i) => <>{i > 0 && <span class="sep" aria-hidden="true"> · </span>}<span>{S[k].name} <b class="num">{pct(S[k].change_pct)}</b></span></>)}</p></li>}
+        </ul>
         <p class="note">시가총액 상위 {mv.rules.top_n}개 회사 가운데, 그날 종가가 직전 {mv.rules.year_days}거래일의 모든 종가보다 높거나 낮았던 곳입니다. 그 사이 주식 수가 크게 바뀐 회사(액면분할 등)는 뺐습니다.</p>
       </div>
     )}

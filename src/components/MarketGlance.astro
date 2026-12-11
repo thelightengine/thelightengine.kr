@@ -1,0 +1,105 @@
+---
+// Home: the close at a glance in three columns (each market's breadth, every sector's move, the day's filings by
+// kind), with the 60-day co-movement table folded away. The full version of each is on the day page.
+import { longDate, dotDate, won } from '../lib/data.js';
+const { r } = Astro.props;
+const m = r.market;
+const f = r.filings;
+const cor = r.correlation;
+const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const pct = (v) => `${sign(v)}${Math.abs(v ?? 0).toFixed(2)}%`;
+const share = (n, t) => `${((n / t) * 100).toFixed(2)}%`;
+const showSectors = m?.sectors?.length && m.coverage.classified / m.coverage.total >= 0.9;
+const sectors = showSectors ? [...m.sectors].sort((a, b) => b.change_pct - a.change_pct) : [];
+const maxAbs = Math.max(...sectors.map((s) => Math.abs(s.change_pct)), 0.5);
+// Long lists: the six that rose most and the six that fell most (or rose least); the full list is on the day page.
+const cut = sectors.length > 12;
+const shown = cut ? [...sectors.slice(0, 6), null, ...sectors.slice(-6)] : sectors;
+const groups = f ? f.groups.filter((g) => g.n > 0) : [];
+const seen = new Set();
+const events = f ? f.events.filter((e) => !seen.has(e.company) && seen.add(e.company)).slice(0, 4) : [];
+const corNames = cor ? [...new Set(cor.series.flatMap((x) => x.rows.map((row) => row.name)))] : [];
+---
+{m && (
+  <section class="glance" aria-labelledby="glance-h">
+    <div class="wrap">
+      <h2 class="glance__h" id="glance-h">{longDate(m.date)} 장 마감 한눈에 <a href={`/d/${m.date}/`}>이 날의 기록 전체 →</a></h2>
+      <div class="glance__grid">
+        <div class="glance__col">
+          <h3 class="rail__h">시장 전체</h3>
+          {(['KOSPI', 'KOSDAQ']).map((k) => {
+            const x = m.markets[k];
+            return (
+              <div class="gl-mk">
+                <p class="gl-mk__top"><b>{x.label}</b><strong class="num">{pct(x.change_pct)}</strong></p>
+                <span class="mk__breadth" role="img" aria-label={`오른 종목 ${x.up}개, 보합 ${x.flat}개, 내린 종목 ${x.down}개`}>
+                  <i class="is-up" style={`width:${share(x.up, x.count)}`}></i><i class="is-flat" style={`width:${share(x.flat, x.count)}`}></i><i class="is-down" style={`width:${share(x.down, x.count)}`}></i>
+                </span>
+                <p class="gl-mk__sub num">오름 {x.up.toLocaleString('ko-KR')} · 보합 {x.flat.toLocaleString('ko-KR')} · 내림 {x.down.toLocaleString('ko-KR')} · 거래대금 {won(x.amount)}</p>
+              </div>
+            );
+          })}
+          <p class="note">상장된 모든 종목의 등락을 전 거래일 시가총액으로 가중 평균한 값입니다. 지수와 조금 다를 수 있습니다.</p>
+        </div>
+
+        {sectors.length > 0 && (
+          <div class="glance__col">
+            <h3 class="rail__h">업종별 등락 <span>{sectors.length}개 업종</span></h3>
+            <ol class="gl-sec">
+              {shown.map((s) => s === null ? <li class="gl-sec__gap" aria-hidden="true">⋯</li> : (
+                <li>
+                  <span class="gl-sec__name">{s.name}</span>
+                  <span class="sector__bar" aria-hidden="true"><i class={s.change_pct < 0 ? 'is-down' : 'is-up'} style={`--w:${(Math.abs(s.change_pct) / maxAbs) * 50}%`}></i></span>
+                  <span class="gl-sec__move num">{pct(s.change_pct)}</span>
+                </li>
+              ))}
+            </ol>
+            {cut && <p class="note"><a href={`/d/${m.date}/#market`}>{sectors.length}개 업종 모두 보기 →</a></p>}
+          </div>
+        )}
+
+        {f && f.total > 0 && (
+          <div class="glance__col">
+            <h3 class="rail__h">{longDate(f.date)} 나온 공시 <span class="num">{f.total.toLocaleString('ko-KR')}건 · {f.companies.toLocaleString('ko-KR')}개 회사</span></h3>
+            <ul class="gl-filed">
+              {groups.map((g) => <li><span>{g.name}</span><b class="num">{g.n.toLocaleString('ko-KR')}</b></li>)}
+            </ul>
+            {events.length > 0 && (
+              <>
+                <h4 class="gl-sub">큰 사안</h4>
+                <ul class="rail__list gl-events">
+                  {events.map((e) => {
+                    return <li><a href={e.url} rel="noopener"><span class="news__meta"><b>{e.type}</b></span><b class="rail__co">{e.company}</b> {e.title}</a></li>;
+                  })}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {cor && (
+        <details class="gl-cor">
+          <summary>최근 {cor.window}거래일, 원·달러 환율·국고채 금리와 함께 움직인 정도 <span>{dotDate(cor.from)}–{dotDate(cor.to)}</span></summary>
+          <table class="cor__table">
+            <thead><tr><th scope="col">시장·업종</th>{cor.series.map((x) => <th scope="col">{x.label}</th>)}</tr></thead>
+            <tbody>
+              {corNames.map((name) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  {cor.series.map((x) => {
+                    const c = x.rows.find((row) => row.name === name);
+                    return c ? <td title={c.text}><span class="cor__bar" aria-hidden="true"><i class={c.r < 0 ? 'is-down' : 'is-up'} style={`--w:${Math.abs(c.r) * 50}%`}></i></span><span class="num">{c.r > 0 ? '+' : c.r < 0 ? '−' : ''}{Math.abs(c.r).toFixed(2)}</span><span class="cor__text">{c.text}</span></td> : <td>–</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="note">상관계수: +1에 가까우면 같은 방향, −1에 가까우면 반대 방향으로 함께 움직인 날이 많았다는 뜻입니다. 한쪽이 다른 쪽을 움직였다는 뜻은 아닙니다. 출처: {cor.source}. 계산: The Light Engine.</p>
+        </details>
+      )}
+
+      <p class="note">출처: 금융위원회 주식시세정보(공공데이터포털), 금융감독원 OpenDART, 한국은행 ECOS. 시세는 다음 거래일 오후에 공개되어 하루 늦게 반영됩니다. <a href="/learn/numbers/">계산 방법 →</a> 투자 권유가 아닙니다.</p>
+    </div>
+  </section>
+)}
